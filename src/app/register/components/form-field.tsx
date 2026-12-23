@@ -5,36 +5,17 @@ import {
     Controller,
     type FieldPath,
     type FieldValues,
-    type Control,
-    type FormState,
 } from "react-hook-form";
 import styles from "../register-form.module.css";
 
-function getNestedError<T extends FieldValues>(
-    errors: FormState<T>["errors"],
-    name: string,
-): { message: string } | undefined {
-    const parts = name.split(".");
-    let current: unknown = errors;
-    for (const part of parts) {
-        if (
-            !current ||
-            typeof current !== "object" ||
-            !(part in current)
-        ) {
-            return undefined;
-        }
-        current = (current as Record<string, unknown>)[part];
-    }
-    if (
-        current &&
-        typeof current === "object" &&
-        "message" in current &&
-        typeof current.message === "string"
-    ) {
-        return { message: current.message };
-    }
-    return undefined;
+interface FormFieldProps<T extends FieldValues> {
+    name: FieldPath<T>;
+    label: string;
+    required?: boolean;
+    hint?: string;
+    type?: string;
+    placeholder?: string;
+    className?: string;
 }
 
 export function FormField<T extends FieldValues>({
@@ -45,21 +26,9 @@ export function FormField<T extends FieldValues>({
     type = "text",
     placeholder,
     className,
-    control,
-}: {
-    name: FieldPath<T>;
-    label: string;
-    required?: boolean;
-    hint?: string;
-    type?: string;
-    placeholder?: string;
-    className?: string;
-    control: Control<T>;
-}) {
-    const {
-        formState: { errors },
-    } = useFormContext<T>();
-    const error = getNestedError(errors, name);
+}: FormFieldProps<T>) {
+    const { control, getFieldState, formState } = useFormContext<T>();
+    const { error } = getFieldState(name, formState);
 
     return (
         <div className={`${styles.field} ${className ?? ""}`}>
@@ -88,23 +57,21 @@ export function FormField<T extends FieldValues>({
     );
 }
 
+interface DateFieldProps<T extends FieldValues> {
+    name: FieldPath<T>;
+    label: string;
+    required?: boolean;
+    className?: string;
+}
+
 export function DateField<T extends FieldValues>({
     name,
     label,
     required,
     className,
-    control,
-}: {
-    name: FieldPath<T>;
-    label: string;
-    required?: boolean;
-    className?: string;
-    control: Control<T>;
-}) {
-    const {
-        formState: { errors },
-    } = useFormContext<T>();
-    const error = getNestedError(errors, name);
+}: DateFieldProps<T>) {
+    const { control, getFieldState, formState } = useFormContext<T>();
+    const { error } = getFieldState(name, formState);
 
     return (
         <div className={`${styles.field} ${className ?? ""}`}>
@@ -144,6 +111,15 @@ export function DateField<T extends FieldValues>({
     );
 }
 
+interface RadioFieldProps<T extends FieldValues> {
+    name: FieldPath<T>;
+    label: string;
+    required?: boolean;
+    options: string[];
+    fullWidth?: boolean;
+    className?: string;
+}
+
 export function RadioField<T extends FieldValues>({
     name,
     label,
@@ -151,20 +127,9 @@ export function RadioField<T extends FieldValues>({
     options,
     fullWidth,
     className,
-    control,
-}: {
-    name: FieldPath<T>;
-    label: string;
-    required?: boolean;
-    options: string[];
-    fullWidth?: boolean;
-    className?: string;
-    control: Control<T>;
-}) {
-    const {
-        formState: { errors },
-    } = useFormContext<T>();
-    const error = getNestedError(errors, name);
+}: RadioFieldProps<T>) {
+    const { control, getFieldState, formState } = useFormContext<T>();
+    const { error } = getFieldState(name, formState);
 
     return (
         <div
@@ -204,6 +169,15 @@ export function RadioField<T extends FieldValues>({
     );
 }
 
+interface SelectFieldProps<T extends FieldValues> {
+    name: FieldPath<T>;
+    label: string;
+    required?: boolean;
+    options: { value: string; label: string }[];
+    placeholder?: string;
+    className?: string;
+}
+
 export function SelectField<T extends FieldValues>({
     name,
     label,
@@ -211,20 +185,9 @@ export function SelectField<T extends FieldValues>({
     options,
     placeholder,
     className,
-    control,
-}: {
-    name: FieldPath<T>;
-    label: string;
-    required?: boolean;
-    options: { value: string; label: string }[];
-    placeholder?: string;
-    className?: string;
-    control: Control<T>;
-}) {
-    const {
-        formState: { errors },
-    } = useFormContext<T>();
-    const error = getNestedError(errors, name);
+}: SelectFieldProps<T>) {
+    const { control, getFieldState, formState } = useFormContext<T>();
+    const { error } = getFieldState(name, formState);
 
     return (
         <div className={`${styles.field} ${className ?? ""}`}>

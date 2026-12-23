@@ -6,7 +6,7 @@ import { FormField, RadioField } from "./form-field";
 import styles from "../register-form.module.css";
 
 export const FamilySection: React.FC = () => {
-    const { control, watch } = useFormContext<FormValues>();
+    const { watch } = useFormContext<FormValues>();
     const isMarried = watch("isMarried");
 
     if (isMarried !== "Yes") return null;
@@ -17,13 +17,11 @@ export const FamilySection: React.FC = () => {
                 name="spouseName"
                 label="Name of the Spouse"
                 placeholder="Name of the Spouse"
-                control={control}
             />
             <FormField
                 name="spouseOccupation"
                 label="Occupation of the Spouse"
                 placeholder="Occupation of the Spouse"
-                control={control}
             />
             <RadioField
                 name="hasChildren"
@@ -31,7 +29,6 @@ export const FamilySection: React.FC = () => {
                 required
                 options={["Yes", "No"]}
                 fullWidth
-                control={control}
             />
         </div>
     );

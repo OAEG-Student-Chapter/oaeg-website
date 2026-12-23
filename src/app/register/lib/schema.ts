@@ -7,7 +7,7 @@ const yearRegex = /^\d{4}$/;
 const childSchema = z.object({
     name: z.string().default(""),
     dob: z.string().default(""),
-    gender: z.string().default(""),
+    gender: z.enum(["Son", "Daughter"]).or(z.literal("")).default(""),
 });
 
 const professionalBodySchema = z.object({
@@ -27,10 +27,13 @@ export const formSchema = z
             .min(1, "Email is required.")
             .regex(emailRegex, "Please enter a valid email address."),
 
-        membershipCategory: z
-            .string()
-            .min(1, "Please select your membership category."),
-        membershipType: z.string().default(""),
+        membershipCategory: z.enum(["Corporate Member", "Student Member"], {
+            error: "Please select your membership category.",
+        }),
+        membershipType: z
+            .enum(["Annual Membership", "Life Membership"])
+            .or(z.literal(""))
+            .default(""),
 
         fullName: z.string().min(1, "Full Name is required."),
         nameWithInitials: z
@@ -61,19 +64,26 @@ export const formSchema = z
             .string()
             .min(1, "Year of first sitting for A/L is required.")
             .regex(yearRegex, "Please enter a valid year (e.g. 2015)."),
-        isObaMember: z
-            .string()
-            .min(
-                1,
-                "Please answer whether you already have an OBA membership.",
-            ),
+        isObaMember: z.enum(["Yes", "No"], {
+            error: "Please answer whether you already have an OBA membership.",
+        }),
         obaMembershipNumber: z.string().default(""),
 
-        university: z
-            .string()
-            .min(1, "Please select your University / Institution."),
+        university: z.enum(
+            [
+                "University of Moratuwa",
+                "University of Peradeniya",
+                "University of Ruhuna",
+                "Other",
+            ],
+            {
+                error: "Please select your University / Institution.",
+            },
+        ),
         universityOther: z.string().default(""),
-        faculty: z.string().min(1, "Please select your Faculty."),
+        faculty: z.enum(["Engineering", "Other"], {
+            error: "Please select your Faculty.",
+        }),
         facultyOther: z.string().default(""),
         degreeAwarded: z.string().min(1, "Degree Awarded is required."),
         fieldOfSpecialization: z
@@ -87,52 +97,41 @@ export const formSchema = z
                 "Please enter a valid graduation year (e.g. 2020).",
             ),
 
-        ieslMembershipType: z
-            .string()
-            .min(1, "Please select your IESL membership type."),
+        ieslMembershipType: z.enum(
+            ["Student", "Associate", "Member", "Fellow"],
+            {
+                error: "Please select your IESL membership type.",
+            },
+        ),
         ieslMembershipNumber: z.string().default(""),
         expertiseAreas: z.string().default(""),
-        hasOtherProfessionalMemberships: z
-            .string()
-            .min(
-                1,
-                "Please answer whether you have any other professional memberships.",
-            ),
+        hasOtherProfessionalMemberships: z.enum(["Yes", "No"], {
+            error: "Please answer whether you have any other professional memberships.",
+        }),
 
         professionalBodies: z
             .array(professionalBodySchema)
-            .default([
-                { body: "", number: "" },
-                { body: "", number: "" },
-                { body: "", number: "" },
-            ]),
+            .default([{ body: "", number: "" }]),
 
         workplaceName: z.string().default(""),
         workplaceAddress: z.string().default(""),
         designation: z.string().default(""),
 
-        isMarried: z
-            .string()
-            .min(1, "Please answer whether you are married."),
+        isMarried: z.enum(["Yes", "No"], {
+            error: "Please answer whether you are married.",
+        }),
 
         spouseName: z.string().default(""),
         spouseOccupation: z.string().default(""),
-        hasChildren: z.string().default(""),
+        hasChildren: z.enum(["Yes", "No"]).or(z.literal("")).default(""),
 
         children: z
             .array(childSchema)
-            .default([
-                { name: "", dob: "", gender: "" },
-                { name: "", dob: "", gender: "" },
-                { name: "", dob: "", gender: "" },
-            ]),
+            .default([{ name: "", dob: "", gender: "" }]),
 
         referrals: z
             .array(referralSchema)
-            .default([
-                { name: "", number: "" },
-                { name: "", number: "" },
-            ]),
+            .default([{ name: "", number: "" }]),
     })
     .superRefine((data, ctx) => {
         if (
@@ -140,7 +139,7 @@ export const formSchema = z
             !data.membershipType
         ) {
             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
+                code: "custom",
                 message: "Please select your membership type.",
                 path: ["membershipType"],
             });
@@ -148,7 +147,7 @@ export const formSchema = z
 
         if (data.university === "Other" && !data.universityOther) {
             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
+                code: "custom",
                 message: "Please enter your university.",
                 path: ["universityOther"],
             });
@@ -156,7 +155,7 @@ export const formSchema = z
 
         if (data.faculty === "Other" && !data.facultyOther) {
             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
+                code: "custom",
                 message: "Please enter your faculty.",
                 path: ["facultyOther"],
             });
@@ -164,34 +163,42 @@ export const formSchema = z
 
         if (data.isMarried === "Yes" && !data.hasChildren) {
             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
+                code: "custom",
                 message: "Please answer whether you have children.",
                 path: ["hasChildren"],
             });
         }
 
         if (data.isMarried === "Yes" && data.hasChildren === "Yes") {
-            const firstChild = data.children[0];
-            if (!firstChild?.name) {
+            if (data.children.length === 0) {
                 ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: "Please enter the name of your first child.",
-                    path: ["children", 0, "name"],
+                    code: "custom",
+                    message: "Please add details for at least one child.",
+                    path: ["children"],
                 });
-            }
-            if (!firstChild?.dob) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message:
-                        "Please enter the date of birth of your first child.",
-                    path: ["children", 0, "dob"],
-                });
-            }
-            if (!firstChild?.gender) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: "Please select the gender of your first child.",
-                    path: ["children", 0, "gender"],
+            } else {
+                data.children.forEach((child, index) => {
+                    if (!child.name) {
+                        ctx.addIssue({
+                            code: "custom",
+                            message: "Please enter the child's name.",
+                            path: ["children", index, "name"],
+                        });
+                    }
+                    if (!child.dob) {
+                        ctx.addIssue({
+                            code: "custom",
+                            message: "Please enter the child's date of birth.",
+                            path: ["children", index, "dob"],
+                        });
+                    }
+                    if (!child.gender) {
+                        ctx.addIssue({
+                            code: "custom",
+                            message: "Please select the child's gender.",
+                            path: ["children", index, "gender"],
+                        });
+                    }
                 });
             }
         }
@@ -200,7 +207,7 @@ export const formSchema = z
 export type FormValues = z.infer<typeof formSchema>;
 
 export const STEP_FIELDS: Record<number, (keyof FormValues)[]> = {
-    1: ["membershipCategory"],
+    1: ["emailAddress", "membershipCategory"],
     2: ["membershipType"],
     3: [
         "fullName",

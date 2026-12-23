@@ -6,7 +6,7 @@ import { FormField, SelectField } from "./form-field";
 import styles from "../register-form.module.css";
 
 export const UniversitySection: React.FC = () => {
-    const { control, watch } = useFormContext<FormValues>();
+    const { watch } = useFormContext<FormValues>();
     const university = watch("university");
     const faculty = watch("faculty");
 
@@ -32,7 +32,6 @@ export const UniversitySection: React.FC = () => {
                     },
                     { value: "Other", label: "Other" },
                 ]}
-                control={control}
             />
             {university === "Other" && (
                 <FormField
@@ -40,7 +39,6 @@ export const UniversitySection: React.FC = () => {
                     label="Enter University"
                     required
                     placeholder="University"
-                    control={control}
                 />
             )}
             <SelectField
@@ -52,7 +50,6 @@ export const UniversitySection: React.FC = () => {
                     { value: "Engineering", label: "Engineering" },
                     { value: "Other", label: "Other" },
                 ]}
-                control={control}
             />
             {faculty === "Other" && (
                 <FormField
@@ -60,7 +57,6 @@ export const UniversitySection: React.FC = () => {
                     label="Enter Faculty"
                     required
                     placeholder="Faculty"
-                    control={control}
                 />
             )}
             <FormField
@@ -68,14 +64,12 @@ export const UniversitySection: React.FC = () => {
                 label="Degree Awarded"
                 required
                 placeholder="Degree Awarded"
-                control={control}
             />
             <FormField
                 name="fieldOfSpecialization"
                 label="Field of Specialization"
                 required
                 placeholder="Field of Specialization"
-                control={control}
             />
             <FormField
                 name="yearOfGraduation"
@@ -83,7 +77,6 @@ export const UniversitySection: React.FC = () => {
                 required
                 type="number"
                 placeholder="e.g. 2020"
-                control={control}
             />
         </div>
     );

@@ -1,28 +1,17 @@
 import { NextResponse } from "next/server";
+import { buildPayload, formSchema } from "../../register/lib/schema";
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_KEY;
-
-interface InsertPayload {
-    member: Record<string, unknown>;
-    schoolDetails?: Record<string, unknown>;
-    universityDetails?: Record<string, unknown>;
-    ieslDetails?: Record<string, unknown>;
-    professionalMemberships?: Record<string, unknown>[];
-    workDetails?: Record<string, unknown>;
-    maritalDetails?: Record<string, unknown>;
-    children?: Record<string, unknown>[];
-    referrals?: Record<string, unknown>[];
-}
-
-const supabaseHeaders = () => ({
-    "apikey": SUPABASE_KEY ?? "",
-    "Authorization": `Bearer ${SUPABASE_KEY ?? ""}`,
-    "Content-Type": "application/json",
-});
+const supabaseHeaders = () => {
+    const supabaseKey = process.env.SUPABASE_KEY ?? "";
+    return {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        "Content-Type": "application/json",
+    };
+};
 
 async function insertRow(table: string, row: Record<string, unknown>): Promise<{ id: number } | null> {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${table}`, {
         method: "POST",
         headers: {
             ...supabaseHeaders(),
@@ -40,25 +29,50 @@ async function insertRow(table: string, row: Record<string, unknown>): Promise<{
 }
 
 async function deleteRow(table: string, id: number): Promise<void> {
-    await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
+    await fetch(`${process.env.SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
         method: "DELETE",
         headers: supabaseHeaders(),
     });
 }
 
 export async function POST(request: Request) {
-    if (!SUPABASE_URL || !SUPABASE_KEY) {
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+
+    const parsed = formSchema.safeParse(body);
+    if (!parsed.success) {
+        return NextResponse.json(
+            { error: "Invalid form data.", issues: parsed.error.issues },
+            { status: 400 }
+        );
+    }
+
+    const payload = buildPayload(parsed.data);
+
+    if (process.env.REGISTER_MOCK_MODE === "true") {
+        const mockId = Date.now();
+        console.info(
+            "[register:mock] REGISTER_MOCK_MODE is enabled — returning mock success without DB insert.",
+            { mockId, payload }
+        );
+        return NextResponse.json(
+            { success: true, id: mockId, mock: true },
+            { status: 201 }
+        );
+    }
+
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
         return NextResponse.json(
             { error: "Supabase credentials are not configured on the server." },
             { status: 500 }
         );
-    }
-
-    let payload: InsertPayload;
-    try {
-        payload = await request.json();
-    } catch {
-        return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
     }
 
     let memberId: number | null = null;
