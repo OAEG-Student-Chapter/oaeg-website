@@ -6,7 +6,6 @@ import { getProjectById } from "@/lib/projects";
 import { organization } from "@/lib/constants";
 import { routesMap } from "@/lib/routes";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function generateMetadata(props: {

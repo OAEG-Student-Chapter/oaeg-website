@@ -2,8 +2,6 @@ import { getExcoRoster } from "@/lib/exco";
 import Team from "./team";
 import TeamHeader from "./team-header";
 
-export const runtime = "edge";
-
 export default async function Page(props: {
   searchParams: Promise<{ body?: string; year?: string }>;
 }) {
