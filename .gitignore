@@ -40,3 +40,9 @@ next-env.d.ts
 /.vscode
 /.vscode/*
 
+.dev.vars
+.open-next
+.wrangler
+
+
+.scratch
