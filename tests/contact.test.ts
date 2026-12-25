@@ -1,10 +1,9 @@
 import {
   validateContactInquiry,
   submitContactInquiry,
-  EmailTransport,
-  ContactInquiry,
   EmailJsTransport,
 } from "@/lib/contact";
+import type { EmailTransport, ContactInquiry } from "@/lib/contact";
 
 describe("Contact Inquiry Domain Module", () => {
   describe("validateContactInquiry", () => {
@@ -147,7 +146,7 @@ describe("Contact Inquiry Domain Module", () => {
         "https://api.emailjs.com/api/v1.0/email/send",
         expect.objectContaining({
           method: "POST",
-        })
+        }),
       );
 
       global.fetch = originalFetch;

@@ -8,6 +8,7 @@ import { fontBody, fontDisplay } from "@/lib/fonts";
 import React from "react";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.oaeg.lk"),
   title: `Official Website of ${organization.shortName}`,
   description: organization.name,
   twitter: {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: `Official Website of ${organization.shortName}`,
-    url: "www.oaeg.lk",
+    url: "https://www.oaeg.lk",
   },
   manifest: "/site.webmanifest",
 };

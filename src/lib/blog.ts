@@ -1,4 +1,3 @@
-import axios from "axios";
 import { extractThumbnail } from "./projects";
 import { organization } from "./constants";
 
@@ -56,33 +55,45 @@ export function mapBloggerPostToBlogPost(post: RawBloggerPost): BlogPost {
     labels: post.labels || [],
     author: {
       name: post.author?.displayName || `${organization.shortName} Editorial`,
-      avatar: post.author?.image?.url || "https://resources.oaeg.lk/assets/logo/round_logo.png",
+      avatar:
+        post.author?.image?.url ||
+        "https://resources.oaeg.lk/assets/logo/round_logo.png",
     },
   };
 }
 
 const createDefaultBlogAdapter = (): BlogApiAdapter => {
   const apiKey =
-    process.env.BLOGGER_API_KEY || process.env.NEXT_PUBLIC_BLOGGER_API_KEY || "";
+    process.env.BLOGGER_API_KEY ||
+    process.env.NEXT_PUBLIC_BLOGGER_API_KEY ||
+    "";
   const blogId =
-    process.env.BLOGGER_BLOG_ID || process.env.NEXT_PUBLIC_BLOGGER_BLOG_ID || "";
+    process.env.BLOGGER_BLOG_ID ||
+    process.env.NEXT_PUBLIC_BLOGGER_BLOG_ID ||
+    "";
 
   return {
     async getPosts(maxResults: number = 50) {
       if (!apiKey || !blogId) {
-        console.warn("Blogger API credentials missing. Returning empty blog posts.");
+        console.warn(
+          "Blogger API credentials missing. Returning empty blog posts.",
+        );
         return { items: [] };
       }
-      const res = await axios.get(
-        `https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts?maxResults=${maxResults}&key=${apiKey}&fetchImages=true`
+      const res = await fetch(
+        `https://www.googleapis.com/blogger/v3/blogs/${blogId}/posts?maxResults=${maxResults}&key=${apiKey}&fetchImages=true`,
+        { next: { revalidate: 3600 } },
       );
-      return res.data;
+      if (!res.ok) {
+        throw new Error(`Failed to fetch blog posts (${res.status})`);
+      }
+      return (await res.json()) as { items?: RawBloggerPost[] };
     },
   };
 };
 
 export async function getBlogPosts(
-  adapter?: BlogApiAdapter
+  adapter?: BlogApiAdapter,
 ): Promise<{ posts: BlogPost[] }> {
   try {
     const activeAdapter = adapter || createDefaultBlogAdapter();

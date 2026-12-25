@@ -1,5 +1,5 @@
 import AppHero from "@/components/app-hero/app-hero";
-import { HeroImage } from "@/components/app-hero/hero-images";
+import type { HeroImage } from "@/components/app-hero/hero-images";
 import { organization } from "@/lib/constants";
 
 export const heroImages: HeroImage[] = [

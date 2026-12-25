@@ -1,6 +1,5 @@
 import React from "react";
-import { IconType } from "react-icons";
-import Link from "next/link";
+import type { IconType } from "react-icons";
 
 export interface IconLinkItem {
   Icon: IconType;
@@ -31,12 +30,12 @@ export const IconLinks = ({
   };
 
   const renderIconLinks = () => {
-    return iconData.map((item, index) => {
+    return iconData.map((item) => {
       const { Icon, link } = item;
       return (
-        <Link key={index} href={link} target="_blank" rel="noopener noreferrer">
+        <a key={link} href={link} target="_blank" rel="noopener noreferrer">
           <Icon className={iconClass} style={getIconStyle()} />
-        </Link>
+        </a>
       );
     });
   };

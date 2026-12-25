@@ -1,7 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import { getBlogPosts } from "@/lib/blog";
-import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 
 export const revalidate = 3600;
@@ -25,7 +24,7 @@ export default async function Page() {
         {posts.length > 0 ? (
           <div className="divide-y divide-surface-border rounded-xl border border-surface-border bg-white">
             {posts.map((post) => (
-              <Link
+              <a
                 key={post.id}
                 href={post.url}
                 target="_blank"
@@ -56,9 +55,9 @@ export default async function Page() {
 
                   {post.labels.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {post.labels.map((label, lIndex) => (
+                      {post.labels.map((label) => (
                         <span
-                          key={lIndex}
+                          key={label}
                           className="rounded bg-surface-stone px-2.5 py-0.5 text-xs font-medium text-ink-muted"
                         >
                           {label}
@@ -82,7 +81,7 @@ export default async function Page() {
                     </span>
                   </div>
                 </div>
-              </Link>
+              </a>
             ))}
           </div>
         ) : (

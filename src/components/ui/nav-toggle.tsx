@@ -6,12 +6,14 @@ interface NavToggleButtonProps {
 
 export default function NavToggleButton(props: NavToggleButtonProps) {
   return (
-    <div
+    <button
+      type="button"
       onClick={props.onPress}
+      aria-label="Toggle navigation menu"
       className="flex h-full w-full cursor-pointer flex-col items-center justify-between p-1 text-[2rem] text-white"
       data-toggle="app-header"
     >
-      <FaBars />
-    </div>
+      <FaBars aria-hidden="true" />
+    </button>
   );
 }

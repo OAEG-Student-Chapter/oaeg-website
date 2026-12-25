@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { FaLinkedin } from "react-icons/fa6";
-import { ExcoMemberProfile } from "@/lib/exco";
+import type { ExcoMemberProfile } from "@/lib/exco";
 
 export interface TeamProps {
   memberDetailList: ExcoMemberProfile[];
@@ -224,9 +224,9 @@ export default function Team({
                 : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
             }
           >
-            {tier.members.map((member, index) => (
+            {tier.members.map((member) => (
               <ExcoMemberCard
-                key={`${member.name}-${index}`}
+                key={`${member.name}-${member.role}`}
                 member={member}
                 aspectRatio={tier.aspectRatio}
                 imageHeight={tier.imageHeight}

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
-import { TestimonialCardProps, data } from "./testimonials";
+import { data } from "./testimonials";
+import type { TestimonialCardProps } from "./testimonials";
 
 function parseParagraphs(quote: string): string[] {
   return quote
@@ -149,9 +150,9 @@ export const TestimonialsSection = () => {
 
             {isExpanded ? (
               <blockquote className="mt-6 space-y-4">
-                {paragraphs.map((paragraph, index) => (
+                {paragraphs.map((paragraph) => (
                   <p
-                    key={`${active.name}-p-${index}`}
+                    key={`${active.name}-${paragraph}`}
                     className={paragraphClass}
                   >
                     {paragraph}
@@ -161,9 +162,9 @@ export const TestimonialsSection = () => {
             ) : (
               <div className="relative mt-6 h-36 overflow-hidden sm:h-40">
                 <blockquote className="space-y-4">
-                  {paragraphs.map((paragraph, index) => (
+                  {paragraphs.map((paragraph) => (
                     <p
-                      key={`${active.name}-p-${index}`}
+                      key={`${active.name}-${paragraph}`}
                       className={paragraphClass}
                     >
                       {paragraph}

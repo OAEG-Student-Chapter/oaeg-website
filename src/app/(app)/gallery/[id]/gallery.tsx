@@ -64,7 +64,7 @@ export default function Gallery({ images, albumName }: GalleryProps) {
       <div className="columns-1 gap-3.5 sm:columns-2 md:columns-3 lg:columns-4">
         {images?.map((photo, index) => (
           <button
-            key={photo.original || index}
+            key={photo.original || photo.thumbnail}
             type="button"
             onClick={() => {
               setGalleryIndex(index);
@@ -120,21 +120,17 @@ export default function Gallery({ images, albumName }: GalleryProps) {
           </div>
 
           {/* Stage */}
-          <div
-            className="relative flex flex-1 items-center justify-center px-4 pb-6 sm:px-16"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                closeGallery();
-              }
-            }}
-          >
+          <div className="relative flex flex-1 items-center justify-center px-4 pb-6 sm:px-16">
+            <button
+              type="button"
+              onClick={closeGallery}
+              aria-label="Close photo viewer"
+              className="absolute inset-0 cursor-default"
+            />
             {images.length > 1 && (
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateGallery("prev");
-                }}
+                onClick={() => navigateGallery("prev")}
                 className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-md bg-white/10 p-2.5 text-white/80 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-yellow sm:left-6"
                 aria-label="Previous photo"
               >
@@ -143,7 +139,7 @@ export default function Gallery({ images, albumName }: GalleryProps) {
             )}
 
             <Image
-              className="h-auto max-h-[82vh] w-auto max-w-[92vw] rounded-sm object-contain sm:max-w-[80vw]"
+              className="relative z-10 h-auto max-h-[82vh] w-auto max-w-[92vw] rounded-sm object-contain sm:max-w-[80vw]"
               src={images[galleryIndex].original}
               alt={
                 albumName
@@ -152,16 +148,13 @@ export default function Gallery({ images, albumName }: GalleryProps) {
               }
               width={1600}
               height={1200}
-              priority
+              preload
             />
 
             {images.length > 1 && (
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateGallery("next");
-                }}
+                onClick={() => navigateGallery("next")}
                 className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-md bg-white/10 p-2.5 text-white/80 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-yellow sm:right-6"
                 aria-label="Next photo"
               >

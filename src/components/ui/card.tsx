@@ -1,7 +1,7 @@
 import Image from "next/image";
 import textTheme from "@/lib/fonts";
 import Link from "next/link";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export interface AppCardProps {
   title: string;
@@ -25,6 +25,7 @@ export default function AppCard({
             src={imgSrc}
             alt={title}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         </div>
         <InnerBottomShadow>

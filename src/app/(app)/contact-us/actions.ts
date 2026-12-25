@@ -1,9 +1,11 @@
 "use server";
 
-import { submitContactInquiry, ContactActionResult, ContactInquiry } from "@/lib/contact";
+import { submitContactInquiry } from "@/lib/contact";
+import type { ContactActionResult, ContactInquiry } from "@/lib/contact";
 
 export async function submitContactAction(
-  formData: FormData
+  _prevState: ContactActionResult | null,
+  formData: FormData,
 ): Promise<ContactActionResult> {
   const inquiry: Partial<ContactInquiry> = {
     name: ((formData.get("name") as string) || "").trim(),

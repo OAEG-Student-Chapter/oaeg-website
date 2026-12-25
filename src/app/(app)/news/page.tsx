@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { routesMap } from "@/lib/routes";
 
 interface Newsletter {
   key: string;
@@ -32,7 +33,7 @@ export default async function Page({
           {NEWSLETTERS.map((item) => (
             <Link
               key={item.key}
-              href={`/news?key=${item.key}`}
+              href={`${routesMap.news.path}?key=${item.key}`}
               className={`relative mb-5 ml-2.5 inline-block h-[182.5px] w-[125px] overflow-hidden rounded-[5px] border md:ml-0 md:block md:h-auto md:w-full ${
                 newsletter?.key === item.key
                   ? "border-primary ring-1 ring-primary"

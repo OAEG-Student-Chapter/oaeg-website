@@ -42,10 +42,10 @@ export default function HomeAboutSection() {
               Our mission
             </h3>
             <ul className="mt-5 space-y-3.5">
-              {organization.mission.map((mission, index) => (
+              {organization.mission.map((mission) => (
                 <li
                   className="flex items-start gap-3 text-sm leading-relaxed text-ink-muted sm:text-base"
-                  key={index}
+                  key={mission}
                 >
                   <FaCheck
                     className="mt-1 h-4 w-4 shrink-0 text-theme-maroon"
