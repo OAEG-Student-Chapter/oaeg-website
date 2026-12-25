@@ -4,8 +4,8 @@ import {
   mapBloggerPageToProject,
   getProjects,
   getProjectById,
-  ProjectsApiAdapter,
 } from "@/lib/projects";
+import type { ProjectsApiAdapter } from "@/lib/projects";
 
 describe("Projects Domain Module", () => {
   describe("extractThumbnail", () => {

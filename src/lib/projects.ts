@@ -1,5 +1,3 @@
-import axios from "axios";
-
 export interface Project {
   id: string;
   title: string;
@@ -58,36 +56,52 @@ export function mapBloggerPageToProject(page: RawBloggerPage): Project {
 
 const createDefaultAdapter = (): ProjectsApiAdapter => {
   const apiKey =
-    process.env.BLOGGER_API_KEY || process.env.NEXT_PUBLIC_BLOGGER_API_KEY || "";
+    process.env.BLOGGER_API_KEY ||
+    process.env.NEXT_PUBLIC_BLOGGER_API_KEY ||
+    "";
   const blogId =
-    process.env.BLOGGER_BLOG_ID || process.env.NEXT_PUBLIC_BLOGGER_BLOG_ID || "";
+    process.env.BLOGGER_BLOG_ID ||
+    process.env.NEXT_PUBLIC_BLOGGER_BLOG_ID ||
+    "";
 
   return {
     async getPages() {
       if (!apiKey || !blogId) {
-        console.warn("Blogger API credentials missing. Returning empty projects.");
+        console.warn(
+          "Blogger API credentials missing. Returning empty projects.",
+        );
         return { items: [] };
       }
-      const res = await axios.get(
-        `https://www.googleapis.com/blogger/v3/blogs/${blogId}/pages?maxResults=50&key=${apiKey}&fetchImages=true`
+      const res = await fetch(
+        `https://www.googleapis.com/blogger/v3/blogs/${blogId}/pages?maxResults=50&key=${apiKey}&fetchImages=true`,
+        { next: { revalidate: 3600 } },
       );
-      return res.data;
+      if (!res.ok) {
+        throw new Error(`Failed to fetch projects (${res.status})`);
+      }
+      return (await res.json()) as { items?: RawBloggerPage[] };
     },
     async getPage(id: string) {
       if (!apiKey || !blogId) {
-        console.warn("Blogger API credentials missing. Returning null project.");
+        console.warn(
+          "Blogger API credentials missing. Returning null project.",
+        );
         return null;
       }
-      const res = await axios.get(
-        `https://www.googleapis.com/blogger/v3/blogs/${blogId}/pages/${id}?key=${apiKey}`
+      const res = await fetch(
+        `https://www.googleapis.com/blogger/v3/blogs/${blogId}/pages/${id}?key=${apiKey}`,
+        { next: { revalidate: 3600 } },
       );
-      return res.data;
+      if (!res.ok) {
+        throw new Error(`Failed to fetch project ${id} (${res.status})`);
+      }
+      return (await res.json()) as RawBloggerPage;
     },
   };
 };
 
 export async function getProjects(
-  adapter?: ProjectsApiAdapter
+  adapter?: ProjectsApiAdapter,
 ): Promise<{ projects: Project[] }> {
   try {
     const activeAdapter = adapter || createDefaultAdapter();
@@ -104,7 +118,7 @@ export async function getProjects(
 
 export async function getProjectById(
   id: string,
-  adapter?: ProjectsApiAdapter
+  adapter?: ProjectsApiAdapter,
 ): Promise<{ project: Project | null }> {
   try {
     const activeAdapter = adapter || createDefaultAdapter();

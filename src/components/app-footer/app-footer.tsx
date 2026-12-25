@@ -47,9 +47,9 @@ export const AppFooter = () => {
             >
               {routes
                 .filter((r) => r.name !== "Home")
-                .map((route, index) => (
+                .map((route) => (
                   <Link
-                    key={index}
+                    key={route.path}
                     href={route.path}
                     className="no-underline transition-colors hover:text-theme-yellow"
                   >

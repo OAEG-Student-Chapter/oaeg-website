@@ -39,7 +39,7 @@ export default async function Page() {
             </p>
           </div>
 
-          <Link
+          <a
             target="_blank"
             rel="noopener noreferrer"
             href="https://www.facebook.com/OldAnandianEngineersGuild/photos_albums"
@@ -47,7 +47,7 @@ export default async function Page() {
           >
             Browse Facebook albums
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
 
         {albums.length > 0 ? (

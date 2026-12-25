@@ -208,11 +208,13 @@ export const RegisterButton = ({
   cta?: string;
   onClick?: () => void;
 }) => (
-  <Link
+  <a
     href={routesMap.register.path}
+    target="_blank"
+    rel="noopener noreferrer"
     onClick={onClick}
     className="inline-flex items-center justify-center rounded-md bg-theme-yellow px-4 py-2 text-sm font-semibold text-ink no-underline transition-colors hover:bg-[#ffd154]"
   >
     {cta ?? "Join the guild"}
-  </Link>
+  </a>
 );

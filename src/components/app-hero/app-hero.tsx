@@ -1,10 +1,9 @@
 "use client";
 import Image from "next/image";
-import { Rubik } from "next/font/google";
 import React from "react";
 import socialMediaLinks from "@/lib/social-media";
 import IconLinks from "@/components/app-header/icon-links";
-import { HeroImage } from "@/components/app-hero/hero-images";
+import type { HeroImage } from "@/components/app-hero/hero-images";
 import {
   Carousel,
   CarouselContent,
@@ -13,8 +12,6 @@ import {
 import Autoplay from "embla-carousel-autoplay";
 import Fade from "embla-carousel-fade";
 import { organization } from "@/lib/constants";
-
-const rubik = Rubik({ subsets: ["latin"], weight: ["600"] });
 
 export interface AppHeroProps {
   height?: number | string;
@@ -29,25 +26,21 @@ export default function AppHero(props: AppHeroProps) {
 
   return (
     <div className="relative bg-[#272727]">
-      <div
-        className={`absolute left-1/2 top-1/2 z-10 w-full -translate-x-1/2 -translate-y-1/2 px-4 ${rubik.className}`}
-      >
-        <h2 className="text-center text-4xl text-white md:text-7xl">
+      <div className="absolute left-1/2 top-1/2 z-10 w-full -translate-x-1/2 -translate-y-1/2 px-4 font-display">
+        <h1 className="text-center text-4xl font-semibold text-white md:text-7xl">
           <span className="text-theme-yellow">Old Anandian</span> <br />
           Engineers&apos; Guild
-        </h2>
-        <h4 className="mt-2 text-center text-xl font-normal text-gray-100 md:text-2xl">
+        </h1>
+        <p className="mt-2 text-center text-xl font-normal text-gray-100 md:text-2xl">
           Est. in 2017
-        </h4>
+        </p>
         <div className="mt-4 flex w-full justify-center">
           <IconLinks
             color="white"
-            iconData={socialMediaLinks.map((l) => {
-              return {
-                Icon: l.icon,
-                link: l.url,
-              };
-            })}
+            iconData={socialMediaLinks.map((l) => ({
+              Icon: l.icon,
+              link: l.url,
+            }))}
             iconClass="h-8 w-8 md:h-12 md:w-12"
             className="flex justify-center gap-2"
           />
@@ -62,8 +55,12 @@ export default function AppHero(props: AppHeroProps) {
       >
         <CarouselContent className="ml-0">
           {props.heroImages.map((slideImage, index) => (
-            <CarouselItem key={index} className="pl-0">
-              <SliderItem height={props.height} slideImage={slideImage} />
+            <CarouselItem key={slideImage.url} className="pl-0">
+              <SliderItem
+                height={props.height}
+                slideImage={slideImage}
+                preload={index === 0}
+              />
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -75,6 +72,7 @@ export default function AppHero(props: AppHeroProps) {
 export interface SliderItemProps {
   slideImage: HeroImage;
   height?: number | string;
+  preload?: boolean;
 }
 
 const SliderItem = (props: SliderItemProps) => {
@@ -92,6 +90,8 @@ const SliderItem = (props: SliderItemProps) => {
         src={slideImage.url}
         alt={slideImage.title || `${organization.shortName} Hero Banner`}
         fill
+        sizes="100vw"
+        preload={props.preload}
       />
     </div>
   );

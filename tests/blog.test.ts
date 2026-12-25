@@ -1,8 +1,5 @@
-import {
-  mapBloggerPostToBlogPost,
-  getBlogPosts,
-  BlogApiAdapter,
-} from "@/lib/blog";
+import { mapBloggerPostToBlogPost, getBlogPosts } from "@/lib/blog";
+import type { BlogApiAdapter } from "@/lib/blog";
 
 describe("Blog Domain Module", () => {
   describe("mapBloggerPostToBlogPost", () => {
