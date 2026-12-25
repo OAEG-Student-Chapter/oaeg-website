@@ -22,10 +22,10 @@ export interface AppHeroProps {
 }
 
 export default function AppHero(props: AppHeroProps) {
-  const plugin = React.useRef(
-    Autoplay({ delay: 3000, stopOnInteraction: false }),
+  const plugins = React.useMemo(
+    () => [Autoplay({ delay: 3000, stopOnInteraction: false }), Fade()],
+    [],
   );
-  const fadePlugin = React.useRef(Fade());
 
   return (
     <div className="relative bg-[#272727]">
@@ -54,7 +54,7 @@ export default function AppHero(props: AppHeroProps) {
         </div>
       </div>
       <Carousel
-        plugins={[plugin.current, fadePlugin.current]}
+        plugins={plugins}
         opts={{
           loop: true,
           duration: 30,

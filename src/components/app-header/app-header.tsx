@@ -17,8 +17,6 @@ export const AppHeader = () => {
   const isDesktopNavbarDark = !isHomePage || isScrolled;
 
   useEffect(() => {
-    setIsNavOpen(window.innerWidth >= 768);
-
     const handleScroll = () => {
       setIsScrolled(window.innerWidth > 768 && window.scrollY > 0);
     };
