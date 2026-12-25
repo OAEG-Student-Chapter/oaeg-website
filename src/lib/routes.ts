@@ -1,56 +1,54 @@
-interface route {
+export interface Route {
   path: string;
   name: string;
 }
 
-const home: route = {
+const home: Route = {
   path: "/",
   name: "Home",
 };
 
-const aboutUs: route = {
+const aboutUs: Route = {
   path: "/about-us",
   name: "About Us",
 };
 
-const contactUs: route = {
+const contactUs: Route = {
   path: "/contact-us",
   name: "Contact Us",
 };
 
-const projects: route = {
-  path: "/projects/",
+const projects: Route = {
+  path: "/projects",
   name: "Projects",
 };
 
-const gallery: route = {
-  path: "/gallery/",
-  name: "Gallery"
+const gallery: Route = {
+  path: "/gallery",
+  name: "Gallery",
 };
 
-const news: route = {
-    path: "/news",
-    name: "News",
+const news: Route = {
+  path: "/news",
+  name: "News",
 };
 
-const blog: route = {
+const blog: Route = {
   path: "/blog",
   name: "Blog",
 };
 
-const team: route = {
+const team: Route = {
   path: "/exco",
   name: "EXCO",
 };
 
-const register: route = {
-    path: "https://forms.gle/6ni82ECVnzC4mDrS8",
-    name: "Become A Member"
+const register: Route = {
+  path: "https://forms.gle/6ni82ECVnzC4mDrS8",
+  name: "Become A Member",
 };
 
-export const routes:route[] = [home, projects, gallery, team, contactUs, news, blog];
-
-export const routesMap = {
+export const routes: Route[] = [
   home,
   projects,
   gallery,
@@ -58,5 +56,47 @@ export const routesMap = {
   contactUs,
   news,
   blog,
-  register
+];
+
+export const routesMap = {
+  home,
+  aboutUs,
+  projects,
+  gallery,
+  team,
+  contactUs,
+  news,
+  blog,
+  register,
 };
+
+/**
+ * Normalizes a URL path by removing trailing slashes, hashes, and query parameters.
+ */
+export function normalizePath(path: string): string {
+  if (!path) return "/";
+  // Strip query string and hash if present
+  const clean = path.split("?")[0].split("#")[0];
+  const trimmed = clean.replace(/\/+$/, "");
+  return trimmed === "" ? "/" : trimmed;
+}
+
+/**
+ * Determines whether a given route is active based on the current pathname.
+ * Handles root comparisons, trailing slashes, and nested sub-routes.
+ */
+export function isRouteActive(currentPath: string, routePath: string): boolean {
+  // External links are never active navigation items
+  if (routePath.startsWith("http://") || routePath.startsWith("https://")) {
+    return false;
+  }
+
+  const current = normalizePath(currentPath);
+  const target = normalizePath(routePath);
+
+  if (target === "/") {
+    return current === "/";
+  }
+
+  return current === target || current.startsWith(`${target}/`);
+}
