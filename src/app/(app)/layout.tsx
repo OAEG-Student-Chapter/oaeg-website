@@ -4,21 +4,22 @@ import { Inter } from "next/font/google";
 import { AppFooter } from "@/components/app-footer/app-footer";
 import { AppHeader } from "@/components/app-header/app-header";
 import AppBody from "@/components/app-body/app-body";
+import { organization } from "@/lib/constants";
 import React from "react";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Official Website of OAEG",
-  description: "Old Anandian Engineers Guild",
+  title: `Official Website of ${organization.shortName}`,
+  description: organization.name,
   twitter: {
-    title: "Official Website of OAEG",
+    title: `Official Website of ${organization.shortName}`,
   },
   openGraph: {
-    title: "Official Website of OAEG",
+    title: `Official Website of ${organization.shortName}`,
     url: "www.oaeg.lk",
   },
-  manifest: "/site.webmanifest"
+  manifest: "/site.webmanifest",
 };
 
 const viewport: Viewport = {

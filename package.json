@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "check:conventions": "node scripts/check-conventions.mjs",
     "test": "jest",
     "format": "prettier --write .",
     "prepare": "husky"
