@@ -1,6 +1,7 @@
 import {
   extractThumbnail,
   stripHtml,
+  sanitizeProjectHtml,
   mapBloggerPageToProject,
   getProjects,
   getProjectById,
@@ -47,6 +48,22 @@ describe("Projects Domain Module", () => {
 
     it("handles empty string gracefully", () => {
       expect(stripHtml("")).toBe("");
+    });
+  });
+
+  describe("sanitizeProjectHtml", () => {
+    it("strips Blogger inline styles, legacy font tags, and style blocks while keeping semantic HTML", () => {
+      const raw = `<style>.x{color:red}</style><h2 style="font-family: Arial; color: #000;">Overview</h2><p class="MsoNormal" style="font-size: 12pt;"><font face="Calibri" color="#333">Hello</font> <a href="https://oaeg.lk" style="color: blue;">OAEG</a></p><img src="https://img.com/a.jpg" width="600" height="400" style="margin: 10px;" />`;
+      const clean = sanitizeProjectHtml(raw);
+      expect(clean).not.toContain("style=");
+      expect(clean).not.toContain("class=");
+      expect(clean).not.toContain("<font");
+      expect(clean).not.toContain("<style");
+      expect(clean).not.toContain("width=");
+      expect(clean).not.toContain("height=");
+      expect(clean).toContain("<h2>Overview</h2>");
+      expect(clean).toContain('href="https://oaeg.lk"');
+      expect(clean).toContain('src="https://img.com/a.jpg"');
     });
   });
 

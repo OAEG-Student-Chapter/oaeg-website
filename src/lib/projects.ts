@@ -42,15 +42,41 @@ export function stripHtml(html: string, maxLength: number = 200): string {
   return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
 }
 
+export function sanitizeProjectHtml(html: string): string {
+  if (!html) return "";
+
+  return (
+    html
+      // Remove embedded <style> blocks
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+      // Unwrap legacy <font ...> tags while keeping their inner text/markup
+      .replace(/<\/?font\b[^>]*>/gi, "")
+      // Strip inline formatting attributes injected by Blogger's editor
+      .replace(
+        /\s(?:style|class|face|color|size|bgcolor|align)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+        "",
+      )
+      // Remove Blogger's fixed width/height on images so responsive CSS controls sizing
+      .replace(
+        /(<img\b[^>]*?)\s(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+        "$1",
+      )
+      .replace(
+        /(<img\b[^>]*?)\s(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+        "$1",
+      )
+  );
+}
+
 export function mapBloggerPageToProject(page: RawBloggerPage): Project {
-  const content = page.content || "";
+  const rawContent = page.content || "";
   return {
     id: page.id,
     title: page.title || "Untitled Project",
     url: page.url || "",
-    content,
-    thumbnail: extractThumbnail(content),
-    summary: stripHtml(content, 200),
+    content: sanitizeProjectHtml(rawContent),
+    thumbnail: extractThumbnail(rawContent),
+    summary: stripHtml(rawContent, 200),
   };
 }
 
