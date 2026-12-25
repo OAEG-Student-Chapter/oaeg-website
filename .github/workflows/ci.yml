@@ -10,6 +10,21 @@ on:
       - develop
 
 jobs:
+  pr-guardrails:
+    name: PR Guardrails
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce Conventional Commit PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! echo "$PR_TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+'; then
+            echo "ERROR: PR title must follow Conventional Commits (e.g. feat(scope): description)."
+            echo "Got: $PR_TITLE"
+            exit 1
+          fi
+
   lint-and-test:
     name: Lint & Test
     runs-on: ubuntu-latest
@@ -26,6 +41,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run convention checks
+        run: npm run check:conventions
 
       - name: Run typecheck
         run: npm run typecheck

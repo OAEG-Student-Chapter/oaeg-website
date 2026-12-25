@@ -2,85 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
-/* color palette */
 :root {
-    --vt-c-white: #ffffff;
-    --vt-c-white-soft: #f8f8f8;
-    --vt-c-white-mute: #F4F4F4;
+  /* RGB channels for Tailwind opacity-aware tokens (Oxford Burgundy & Antique Gold) */
+  --rgb-theme-maroon: 110 17 27;
+  --rgb-maroon-deep: 74 10 17;
+  --rgb-theme-yellow: 229 169 59;
+  --rgb-surface-stone: 246 244 240;
+  --rgb-surface-border: 227 223 215;
+  --rgb-ink: 27 25 24;
+  --rgb-ink-muted: 87 83 78;
 
-    --vt-c-black: #181818;
-    --vt-c-black-soft: #222222;
-    --vt-c-black-text: #272829;
-    --vt-c-black-mute: #282828;
-    --vt-c-black-translucent: rgba(0, 0, 0, 0.5);
+  /* OAEG Brand Palette */
+  --theme-maroon: rgb(var(--rgb-theme-maroon));
+  --theme-maroon-deep: rgb(var(--rgb-maroon-deep));
+  --theme-yellow: rgb(var(--rgb-theme-yellow));
+  --theme-gold: rgb(var(--rgb-theme-yellow));
+  --theme-gold-deep: #9a6700;
+  --theme-gold-gradient: linear-gradient(
+    94deg,
+    rgb(var(--rgb-theme-yellow)) 0%,
+    #ffd154 55%,
+    #ffe08a 100%
+  );
 
-    --vt-c-grey-light: #DDDDDD;
-    --vt-c-grey-dark: #BBBBBB;
+  /* Neutral Surfaces & Ink */
+  --surface-paper: #ffffff;
+  --surface-stone: rgb(var(--rgb-surface-stone));
+  --surface-border: rgb(var(--rgb-surface-border));
+  --ink-primary: rgb(var(--rgb-ink));
+  --ink-muted: rgb(var(--rgb-ink-muted));
 
-    --vt-c-ac-gold: #FFBE34;;
-    --theme-yellow: #FFBE34;
-    --vt-c-ac-maroon: #880000;
-    --theme-maroon: #880000;
-    --vt-c-ac-gold-gradient: linear-gradient(94.06deg, #FFB629 -1.21%, #FFDA56 50.75%, #FFD7A6 102.71%);
-    --theme-gold: var(--vt-c-ac-gold-gradient);
+  /* Semantic Tokens (with backwards-compatible names) */
+  --color-background: var(--surface-paper);
+  --color-background-soft: var(--surface-stone);
+  --color-border: var(--surface-border);
+  --color-heading: var(--ink-primary);
+  --color-text: var(--ink-primary);
+  --color-primary: var(--theme-gold);
+  --color-primary-dark: var(--theme-maroon);
+  --color-primary-gradient: var(--theme-gold-gradient);
+  --color-link: var(--theme-maroon);
+  --color-link-hover: var(--theme-maroon-deep);
 
-    --vt-c-divider-light-0: rgba(0, 0, 0, 0.3);
-    --vt-c-divider-light-1: rgba(42, 42, 42, 0.29);
-    --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
-    --vt-c-divider-dark-0: rgba(255, 255, 255, 0.6);
-    --vt-c-divider-dark-1: rgba(121, 121, 121, 0.65);
-    --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
-
-    --vt-c-text-light-1: var(--vt-c-black-text);
-    --vt-c-text-light-2: var(--vt-c-black);
-    --vt-c-text-dark-1: var(--vt-c-white);
-
-}
-
-/* semantic color variables for this [project] */
-:root {
-    --color-background: var(--vt-c-white);
-    --color-background-inv: var(--vt-c-black);
-    --color-background-soft: var(--vt-c-white-soft);
-    --color-background-mute: var(--vt-c-white-mute);
-
-    --color-border: var(--vt-c-divider-light-1);
-    --color-border-hover: var(--vt-c-divider-light-2);
-    --color-border-strong: var(--vt-c-divider-light-0);
-
-
-    --color-heading: var(--vt-c-text-light-1);
-    --color-text: var(--vt-c-text-light-1);
-    --color-inv-heading: var(--vt-c-text-dark-1);
-    --color-inv-text: var(--vt-c-text-dark-1);
-
-    --color-primary: var(--vt-c-ac-gold);
-    --color-text-in-primary: var(--vt-c-text-light-1);
-    --color-primary-dark: var(--vt-c-ac-maroon);
-    --color-primary-gradient: var(--vt-c-ac-gold-gradient);
-
-    --color-link: var(--vt-c-ac-maroon);
-    --color-link-hover: var(--vt-c-ac-maroon);
-
-    --navbar-bg-color: var(--vt-c-black-translucent);
-    --app-header-height: 15vh;
-    --header-banner-height: 10vh;
-    --navbar-height: 8vh;
-}
-
-[data-theme="dark"] {
-    --color-background: var(--vt-c-black);
-    --color-background-inv: var(--vt-c-white);
-    --color-background-soft: var(--vt-c-black-soft);
-    --color-background-mute: var(--vt-c-black-mute);
-
-
-    --color-border: var(--vt-c-divider-dark-1);
-    --color-border-hover: var(--vt-c-divider-dark-2);
-    --color-border-strong: var(--vt-c-divider-dark-0);
-
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-1);
-    --color-inv-heading: var(--vt-c-text-light-1);
-    --color-inv-text: var(--vt-c-text-light-1);
+  /* Layout */
+  --navbar-height: 4.5rem;
 }
