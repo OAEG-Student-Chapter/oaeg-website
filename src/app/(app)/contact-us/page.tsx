@@ -3,6 +3,8 @@ import { FaEnvelope } from "react-icons/fa6";
 import { organization } from "@/lib/constants";
 import ContactForm from "./contact-form";
 
+export const runtime = "edge";
+
 export const metadata: Metadata = {
   title: `Contact Us | ${organization.shortName}`,
   description: `Reach out to the joint secretaries of ${organization.name} or send us a message.`,
