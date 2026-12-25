@@ -26,10 +26,9 @@ Built with ❤️ by Old Anandians, for Old Anandians.
 
 | Layer | Technology |
 |---|---|
-| Framework | [Next.js 14](https://nextjs.org/) (App Router) |
+| Framework | [Next.js 15](https://nextjs.org/) (App Router) |
 | Language | [TypeScript](https://www.typescriptlang.org/) |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) + [Sass](https://sass-lang.com/) |
-| State | [Redux Toolkit](https://redux-toolkit.js.org/) |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) + shadcn/ui |
 | Email | [EmailJS](https://www.emailjs.com/) |
 | Blog API | [Blogger API](https://developers.google.com/blogger) |
 | Testing | [Jest](https://jestjs.io/) |
@@ -41,7 +40,7 @@ Built with ❤️ by Old Anandians, for Old Anandians.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18 or later
+- [Node.js](https://nodejs.org/) v20 or later
 - npm (comes with Node.js)
 
 ### 1. Fork & Clone

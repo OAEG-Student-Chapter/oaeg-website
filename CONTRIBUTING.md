@@ -100,15 +100,14 @@ git checkout -b feature/your-feature-name
 ## Making Changes
 
 1. Write your code.
-2. Run the linter to catch issues early:
+2. Run static checks and tests to catch issues early:
    ```bash
+   npm run check:conventions
+   npm run typecheck
    npm run lint
-   ```
-3. Run tests to make sure nothing is broken:
-   ```bash
    npm test
    ```
-4. Stage and commit your changes (see below for commit format).
+3. Stage and commit your changes (see below for commit format).
 
 ---
 
@@ -170,11 +169,10 @@ chore(deps): bump next from 14.1.0 to 14.2.0
 
 ## Style Guide
 
-- **TypeScript** — use proper typing; avoid `any`.
-- **Component files** — use PascalCase (e.g., `EventCard.tsx`).
-- **CSS Modules / Sass** — scope styles using CSS Modules (`.module.css` / `.module.scss`).
+- **TypeScript** — strict typing; `any` and unused variables are rejected by ESLint.
+- **File naming** — use `kebab-case` in `src/` (enforced by `npm run check:conventions`).
+- **Styling** — use Tailwind CSS and `src/components/ui/` primitives (CSS Modules are disallowed).
 - **Keep components small** — split large components into smaller, focused ones.
-- **No commented-out code** in PRs unless accompanied by a `// TODO:` comment explaining why.
 
 ---
 

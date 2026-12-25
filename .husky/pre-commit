@@ -1,3 +1,5 @@
 npx lint-staged
+npm run check:conventions
 npm run typecheck
+npm run lint
 npm test
