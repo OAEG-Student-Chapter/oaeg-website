@@ -8,8 +8,20 @@ import { submitContactAction } from "./actions";
 
 export default function Page() {
   return (
-    <div className="relative h-full min-h-screen bg-[url('/images/exco2023.webp')] bg-cover bg-center bg-no-repeat py-16 pt-[var(--navbar-height)]">
-      <ContactForm />
+    <div className="min-h-screen bg-surface-stone pb-24 pt-[calc(var(--navbar-height)+2.5rem)]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            Contact us
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            Reach out to our joint secretaries directly or send a message using
+            the form below.
+          </p>
+        </div>
+
+        <ContactForm />
+      </div>
     </div>
   );
 }
@@ -63,12 +75,12 @@ const ContactForm = () => {
     } catch (err) {
       console.error("Form submission failed:", err);
       toast.error(
-        "An unexpected error occurred. Please try again or contact us directly.",
+        "We could not send your message. Try again or email one of our joint secretaries directly.",
         {
           position: "bottom-left",
           autoClose: 6000,
           theme: "light",
-        }
+        },
       );
     } finally {
       setIsSubmitting(false);
@@ -77,126 +89,168 @@ const ContactForm = () => {
 
   return (
     <>
-      <div className="mx-[10%] mt-16 flex flex-col justify-center rounded-[5px] bg-[rgba(0,0,0,0.8)] p-[5%] text-white">
-        <div className="flex justify-start">
-          <span className="mb-3 border-l-[3px] border-primary bg-[rgba(0,0,0,0.5)] px-2 py-1">
-            Get in touch with us
-          </span>
-        </div>
-        <h4 className="mb-2 text-xl font-bold">Joint Secretaries</h4>
-        <div className="mb-4 flex flex-col sm:flex-row">
-          {contactPersons.map((contactPerson, index) => (
-            <div
-              key={index}
-              className="mb-2 pr-5 sm:mr-5 sm:border-r-2 sm:border-r-white"
-            >
-              <span className="text-base">{contactPerson.name}</span> <br />
-              <a
-                href={`mailto:${contactPerson.email}`}
-                className="flex items-center hover:text-primary transition-colors"
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Direct Contacts */}
+        <aside className="rounded-xl bg-theme-maroon p-6 text-white sm:p-8 lg:col-span-4">
+          <h2 className="font-display text-2xl font-bold text-white">
+            Joint secretaries
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-white/85">
+            For membership inquiries, project partnerships, or guild
+            correspondence, email either secretary directly.
+          </p>
+
+          <div className="mt-8 space-y-6">
+            {contactPersons.map((contactPerson, index) => (
+              <div
+                key={index}
+                className="border-t border-white/15 pt-5 first:border-t-0 first:pt-0"
               >
-                <FaEnvelope className="mr-2" /> {contactPerson.email}
-              </a>
+                <p className="font-display text-base font-semibold text-white">
+                  {contactPerson.name}
+                </p>
+                <a
+                  href={`mailto:${contactPerson.email}`}
+                  className="mt-1.5 inline-flex items-center gap-2 text-sm text-theme-yellow no-underline transition-opacity hover:opacity-85"
+                >
+                  <FaEnvelope
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{contactPerson.email}</span>
+                </a>
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        {/* Message Form */}
+        <div className="rounded-xl border border-surface-border bg-white p-6 sm:p-8 lg:col-span-8">
+          <h2 className="font-display text-2xl font-bold text-ink">
+            Send a message
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Fields marked with * are required.
+          </p>
+
+          <form
+            ref={formRef}
+            className="mt-6 space-y-5"
+            onSubmit={handleSubmit}
+          >
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="name"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Full name *
+                </label>
+                <input
+                  className="w-full rounded-md border border-surface-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-theme-maroon focus:outline-none focus:ring-2 focus:ring-theme-maroon/20 disabled:opacity-60"
+                  type="text"
+                  placeholder="Eng. Kasun Perera"
+                  id="name"
+                  name="name"
+                  required
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Email address *
+                </label>
+                <input
+                  className="w-full rounded-md border border-surface-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-theme-maroon focus:outline-none focus:ring-2 focus:ring-theme-maroon/20 disabled:opacity-60"
+                  type="email"
+                  placeholder="name@example.com"
+                  id="email"
+                  name="email"
+                  required
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="phone"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Phone number *
+                </label>
+                <input
+                  className="w-full rounded-md border border-surface-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-theme-maroon focus:outline-none focus:ring-2 focus:ring-theme-maroon/20 disabled:opacity-60"
+                  type="tel"
+                  id="phone"
+                  placeholder="+94 77 123 4567"
+                  name="phone"
+                  required
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="membership"
+                  className="mb-1.5 block text-sm font-medium text-ink"
+                >
+                  Membership status
+                </label>
+                <select
+                  className="w-full rounded-md border border-surface-border bg-white px-3.5 py-2.5 text-sm text-ink focus:border-theme-maroon focus:outline-none focus:ring-2 focus:ring-theme-maroon/20 disabled:opacity-60"
+                  id="membership"
+                  name="membership"
+                  defaultValue=""
+                  disabled={isSubmitting}
+                >
+                  <option value="">Optional — select status</option>
+                  <option value="Corporate Member">Corporate Member</option>
+                  <option value="Student Member">Student Member</option>
+                  <option value="Non-Member">Non-Member</option>
+                </select>
+              </div>
             </div>
-          ))}
-        </div>
-        <p className="my-4">
-          Or just fill the form below to send us a message and we will get back
-          to you as soon as possible.
-        </p>
-        <form ref={formRef} className="w-full" onSubmit={handleSubmit}>
-          <div className="mb-4 grid w-full grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="w-full">
-              <input
-                className="w-full border border-white bg-transparent px-4 py-3 text-white placeholder:text-neutral-300 focus:border-primary focus:outline-none"
-                type="text"
-                placeholder="Name*"
-                id="name"
-                name="name"
+
+            <div>
+              <label
+                htmlFor="message"
+                className="mb-1.5 block text-sm font-medium text-ink"
+              >
+                Message *
+              </label>
+              <textarea
+                className="h-36 w-full resize-y rounded-md border border-surface-border bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-theme-maroon focus:outline-none focus:ring-2 focus:ring-theme-maroon/20 disabled:opacity-60"
+                id="message"
+                placeholder="How can we help?"
+                name="message"
                 required
                 disabled={isSubmitting}
               />
             </div>
 
-            <div className="w-full">
-              <input
-                className="w-full border border-white bg-transparent px-4 py-3 text-white placeholder:text-neutral-300 focus:border-primary focus:outline-none"
-                type="email"
-                placeholder="Email*"
-                id="email"
-                name="email"
-                required
-                disabled={isSubmitting}
-              />
-            </div>
-
-            <div className="w-full">
-              <input
-                className="w-full border border-white bg-transparent px-4 py-3 text-white placeholder:text-neutral-300 focus:border-primary focus:outline-none"
-                type="tel"
-                id="phone"
-                placeholder="Phone*"
-                name="phone"
-                required
-                disabled={isSubmitting}
-              />
-            </div>
-
-            <div className="w-full">
-              <select
-                className="w-full appearance-none border border-white bg-transparent px-4 py-3 text-white focus:border-primary focus:outline-none"
-                id="membership"
-                name="membership"
-                defaultValue=""
+            <div className="pt-1">
+              <button
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-theme-maroon px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-maroon-deep disabled:cursor-not-allowed disabled:opacity-60"
+                type="submit"
                 disabled={isSubmitting}
               >
-                <option value="" className="bg-neutral-800 text-white">
-                  Membership Status (Optional)
-                </option>
-                <option
-                  value="Corporate Member"
-                  className="bg-neutral-800 text-white"
-                >
-                  Corporate Member
-                </option>
-                <option
-                  value="Student Member"
-                  className="bg-neutral-800 text-white"
-                >
-                  Student Member
-                </option>
-                <option
-                  value="Non-Member"
-                  className="bg-neutral-800 text-white"
-                >
-                  Non-Member
-                </option>
-              </select>
+                {isSubmitting && (
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
+                {isSubmitting ? "Sending message..." : "Send message"}
+              </button>
             </div>
-          </div>
-
-          <div className="w-full">
-            <textarea
-              className="h-40 w-full resize-none border border-white bg-transparent px-4 py-3 text-white placeholder:text-neutral-300 focus:border-primary focus:outline-none"
-              id="message"
-              placeholder="Message/Inquiry*"
-              name="message"
-              required
-              disabled={isSubmitting}
-            />
-          </div>
-          <div className="flex justify-center">
-            <button
-              className="mt-4 inline-flex items-center justify-center gap-2 border-none bg-gradient-to-r from-[#ffb629] via-[#ffda56] to-[#ffd7a6] px-6 py-3 text-base font-semibold text-black transition-all duration-300 ease-in-out hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-              type="submit"
-              disabled={isSubmitting}
-            >
-              {isSubmitting && <Loader2 className="h-5 w-5 animate-spin" />}
-              {isSubmitting ? "Sending Message..." : "Submit Message"}
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
+
       <ToastContainer
         position="bottom-left"
         autoClose={5000}

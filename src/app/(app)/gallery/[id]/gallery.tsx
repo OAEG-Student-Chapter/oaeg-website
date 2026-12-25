@@ -7,9 +7,10 @@ import type { AlbumPhoto } from "@/lib/albums";
 
 export interface GalleryProps {
   images: AlbumPhoto[];
+  albumName?: string;
 }
 
-export default function Gallery({ images }: GalleryProps) {
+export default function Gallery({ images, albumName }: GalleryProps) {
   const [openGallery, setOpenGallery] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
@@ -45,7 +46,7 @@ export default function Gallery({ images }: GalleryProps) {
 
     if (openGallery) {
       document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden"; // Prevent scrolling when modal is open
+      document.body.style.overflow = "hidden";
     } else {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "unset";
@@ -59,87 +60,114 @@ export default function Gallery({ images }: GalleryProps) {
 
   return (
     <div className="relative w-full">
-      {/* Masonry Grid */}
-      <div className="columns-1 gap-6 sm:columns-2 md:columns-3 lg:columns-4">
-        {images?.map((photo, index) => {
-          return (
-            <div
-              key={index}
-              className="group mb-6 break-inside-avoid overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 shadow-sm transition-all duration-300 hover:shadow-md"
-            >
-              <Image
-                onClick={() => {
-                  setGalleryIndex(index);
-                  setOpenGallery(true);
-                }}
-                className="h-auto w-full cursor-zoom-in object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                src={photo.thumbnail || photo.original}
-                alt={`Gallery image ${index + 1}`}
-                width={500}
-                height={350}
-              />
-            </div>
-          );
-        })}
+      {/* Masonry Photo Sheet */}
+      <div className="columns-1 gap-3.5 sm:columns-2 md:columns-3 lg:columns-4">
+        {images?.map((photo, index) => (
+          <button
+            key={photo.original || index}
+            type="button"
+            onClick={() => {
+              setGalleryIndex(index);
+              setOpenGallery(true);
+            }}
+            aria-label={`Open photo ${index + 1} of ${images.length}`}
+            className="group mb-3.5 block w-full break-inside-avoid overflow-hidden rounded-lg border border-surface-border bg-white text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-maroon focus-visible:ring-offset-2 focus-visible:ring-offset-surface-stone"
+          >
+            <Image
+              className="h-auto w-full cursor-zoom-in object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              src={photo.thumbnail || photo.original}
+              alt={
+                albumName
+                  ? `${albumName} — photo ${index + 1}`
+                  : `Gallery photo ${index + 1}`
+              }
+              width={800}
+              height={600}
+            />
+          </button>
+        ))}
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
+      {/* Fullscreen Lightbox */}
       {openGallery && (
-        <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen items-center justify-center bg-black/80 backdrop-blur-xl transition-opacity duration-300">
-          {/* Close Button */}
-          <button
-            onClick={closeGallery}
-            className="absolute right-4 top-4 z-50 rounded-full bg-black/50 p-2 text-white/70 transition-colors hover:bg-black/70 hover:text-white sm:right-6 sm:top-6"
-            aria-label="Close gallery"
-          >
-            <X className="h-6 w-6" />
-          </button>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={albumName ? `${albumName} photo viewer` : "Photo viewer"}
+          className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col bg-ink/95 backdrop-blur-md"
+        >
+          {/* Top Bar */}
+          <div className="flex items-center justify-between px-4 py-4 sm:px-6">
+            <div className="min-w-0 pr-4">
+              {albumName && (
+                <p className="truncate font-display text-sm font-medium text-white/90 sm:text-base">
+                  {albumName}
+                </p>
+              )}
+              <p className="text-xs tabular-nums text-white/60">
+                {galleryIndex + 1} / {images.length}
+              </p>
+            </div>
 
-          {/* Previous Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              navigateGallery("prev");
-            }}
-            className="absolute left-4 top-1/2 z-50 -translate-y-1/2 rounded-full bg-black/50 p-3 text-white/70 transition-colors hover:bg-black/70 hover:text-white sm:left-6"
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="h-8 w-8" />
-          </button>
+            <button
+              type="button"
+              onClick={closeGallery}
+              className="rounded-md bg-white/10 p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-yellow"
+              aria-label="Close photo viewer"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
-          {/* Next Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              navigateGallery("next");
-            }}
-            className="absolute right-4 top-1/2 z-50 -translate-y-1/2 rounded-full bg-black/50 p-3 text-white/70 transition-colors hover:bg-black/70 hover:text-white sm:right-6"
-            aria-label="Next image"
-          >
-            <ChevronRight className="h-8 w-8" />
-          </button>
-
-          {/* Image Container */}
+          {/* Stage */}
           <div
-            className="relative flex h-full w-full items-center justify-center p-4 sm:p-12"
+            className="relative flex flex-1 items-center justify-center px-4 pb-6 sm:px-16"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 closeGallery();
               }
             }}
           >
+            {images.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigateGallery("prev");
+                }}
+                className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-md bg-white/10 p-2.5 text-white/80 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-yellow sm:left-6"
+                aria-label="Previous photo"
+              >
+                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+              </button>
+            )}
+
             <Image
-              className="h-auto max-h-[85vh] w-auto max-w-[95vw] object-contain shadow-2xl"
+              className="h-auto max-h-[82vh] w-auto max-w-[92vw] rounded-sm object-contain sm:max-w-[80vw]"
               src={images[galleryIndex].original}
-              alt={`Gallery image ${galleryIndex + 1}`}
+              alt={
+                albumName
+                  ? `${albumName} — photo ${galleryIndex + 1}`
+                  : `Gallery photo ${galleryIndex + 1}`
+              }
               width={1600}
               height={1200}
               priority
             />
-            {/* Image Counter */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1.5 text-sm font-medium text-white/90 backdrop-blur-md">
-              {galleryIndex + 1} / {images.length}
-            </div>
+
+            {images.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigateGallery("next");
+                }}
+                className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-md bg-white/10 p-2.5 text-white/80 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-yellow sm:right-6"
+                aria-label="Next photo"
+              >
+                <ChevronRight className="h-6 w-6" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       )}

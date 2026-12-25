@@ -11,47 +11,41 @@ export default async function Page(props: {
   const requestedYear = searchParams.year;
 
   const data = await getExcoRoster(requestedYear);
+  const members = data.committees[body] ?? [];
 
   return (
-    <div className="relative min-h-screen">
-      {/* Background Image with Overlay */}
-      <div 
-        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat bg-fixed"
-        style={{ backgroundImage: "url('/images/exco2023.webp')" }}
-      >
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-[5px]"></div>
-      </div>
+    <div className="min-h-screen bg-surface-stone pb-24 pt-[calc(var(--navbar-height)+2.5rem)]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            Executive committee
+          </h1>
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            The elected board of officials and student chapter representatives
+            guiding the guild.
+          </p>
+        </div>
 
-      <div className="relative z-10 py-16 md:mt-8 md:py-24">
-        <div className="container mx-auto max-w-7xl px-4 md:px-8">
-          <div className="mb-12 text-center text-white">
-            <h1 className="mb-4 text-3xl font-bold tracking-tight md:text-5xl">
-              Meet the Team
-            </h1>
-            <p className="mx-auto max-w-2xl text-lg text-white/80">
-              The dedicated executive committee board members leading the guild.
+        <TeamHeader
+          currentYear={data.year}
+          currentBody={body}
+          years={data.years}
+          mainBodyCount={data.committees.mainBody.length}
+          studentChapterCount={data.committees.studentChapter.length}
+        />
+
+        {members.length > 0 ? (
+          <Team memberDetailList={members} body={body} />
+        ) : (
+          <div className="rounded-xl border border-surface-border bg-white p-12 text-center">
+            <h2 className="font-display text-xl font-semibold text-ink">
+              No committee members listed
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted">
+              The roster for this term has not been published yet.
             </p>
           </div>
-
-          <TeamHeader
-            currentYear={data.year}
-            currentBody={body}
-            years={data.years}
-          />
-
-          {data.committees[body]?.length > 0 ? (
-            <Team memberDetailList={data.committees[body]} numberOfColumns={5} />
-          ) : (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <h3 className="text-xl font-medium text-white">
-                No members found
-              </h3>
-              <p className="mt-2 text-white/60">
-                There are no committee members available for this selection yet.
-              </p>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

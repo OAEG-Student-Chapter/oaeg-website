@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { getBlogPosts } from "@/lib/blog";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 
 export const revalidate = 3600;
 
@@ -9,62 +10,91 @@ export default async function Page() {
   const { posts } = await getBlogPosts();
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-start bg-white pt-[var(--navbar-height)]">
-      <div className="md:px-30 flex max-w-[80%] flex-col items-center justify-start px-2 py-16 lg:px-40">
-        <div className="w-fit border-l-4 border-primary bg-[#f3f3f3] px-2 py-[0.2rem] text-base font-medium text-[#1c1f35]">
-          Our Blog
+    <div className="min-h-screen bg-surface-stone pb-24 pt-[calc(var(--navbar-height)+2.5rem)]">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            Engineers&apos; Ink
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            Technical articles, reflections, and perspectives written by guild
+            members and engineering undergraduates.
+          </p>
         </div>
-        <span className="mb-[30px] mt-[15px] text-[clamp(1.5rem,5vw,2.2rem)] font-semibold">
-          Engineers&apos; Ink
-        </span>
-        {posts.map((post) => (
-          <Link
-            key={post.id}
-            href={post.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full max-w-full cursor-pointer flex-col items-start justify-start border-y border-[hsl(0,0%,84%)] px-8 py-5 transition-colors hover:bg-neutral-50/50 md:flex-row md:px-0"
-          >
-            {post.thumbnail && (
-              <Image
-                className="mr-0 h-auto w-full max-w-full rounded-lg object-cover md:mr-5 md:w-auto md:max-w-[250px]"
-                src={post.thumbnail}
-                alt={post.title}
-                width={250}
-                height={160}
-              />
-            )}
-            <div className="flex h-full flex-col">
-              <span className="mt-4 text-[clamp(1rem,4vw,1.3rem)] font-semibold text-neutral-900 md:mt-0">
-                {post.title}
-              </span>
-              <div className="mb-4 mt-2 flex flex-row flex-wrap gap-2.5">
-                {post.labels.map((label, lIndex) => (
-                  <span
-                    key={lIndex}
-                    className="w-fit rounded bg-[#f3f3f3] px-2 py-[0.2rem] text-[0.8rem] font-medium text-[#666c89]"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-auto flex items-center gap-2.5">
-                {post.author.avatar && (
-                  <Image
-                    className="h-6 w-6 rounded-full object-cover"
-                    src={post.author.avatar}
-                    alt={post.author.name}
-                    width={24}
-                    height={24}
-                  />
+
+        {posts.length > 0 ? (
+          <div className="divide-y divide-surface-border rounded-xl border border-surface-border bg-white">
+            {posts.map((post) => (
+              <Link
+                key={post.id}
+                href={post.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col gap-5 p-6 no-underline transition-colors hover:bg-surface-stone/70 md:flex-row md:items-center"
+              >
+                {post.thumbnail && (
+                  <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-surface-stone md:w-60">
+                    <Image
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      src={post.thumbnail}
+                      alt={post.title}
+                      width={250}
+                      height={160}
+                    />
+                  </div>
                 )}
-                <span className="text-[clamp(0.8rem,3vw,1rem)] font-medium text-neutral-700">
-                  {post.author.name}
-                </span>
-              </div>
-            </div>
-          </Link>
-        ))}
+                <div className="flex flex-1 flex-col">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="font-display text-xl font-semibold text-ink transition-colors group-hover:text-theme-maroon">
+                      {post.title}
+                    </h2>
+                    <ExternalLink
+                      className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-theme-maroon"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {post.labels.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {post.labels.map((label, lIndex) => (
+                        <span
+                          key={lIndex}
+                          className="rounded bg-surface-stone px-2.5 py-0.5 text-xs font-medium text-ink-muted"
+                        >
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex items-center gap-2.5">
+                    {post.author.avatar && (
+                      <Image
+                        className="h-6 w-6 rounded-full object-cover"
+                        src={post.author.avatar}
+                        alt={post.author.name}
+                        width={24}
+                        height={24}
+                      />
+                    )}
+                    <span className="text-sm font-medium text-ink-muted">
+                      {post.author.name}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-surface-border bg-white p-12 text-center">
+            <h2 className="font-display text-xl font-semibold text-ink">
+              No articles published yet
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted">
+              New posts from Engineers&apos; Ink will appear here automatically.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
