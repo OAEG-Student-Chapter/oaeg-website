@@ -1,9 +1,8 @@
 import React from "react";
 import Image from "next/image";
-import { Project } from "@/lib/projects";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import textTheme from "@/lib/fonts";
+import { Project } from "@/lib/projects";
 import { routesMap } from "@/lib/routes";
 
 interface ProjectListProps {
@@ -11,118 +10,130 @@ interface ProjectListProps {
 }
 
 const ProjectList: React.FC<ProjectListProps> = ({ projects }) => {
+  if (projects.length === 0) {
+    return (
+      <div className="rounded-xl border border-surface-border bg-white p-12 text-center">
+        <h2 className="font-display text-xl font-semibold text-ink">
+          No projects listed right now
+        </h2>
+        <p className="mt-2 text-sm text-ink-muted">
+          Project entries are currently unavailable. Check back shortly or get
+          in touch with the guild committee.
+        </p>
+        <Link
+          href={routesMap.contactUs.path}
+          className="mt-5 inline-flex items-center justify-center rounded-md bg-theme-maroon px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-maroon-deep"
+        >
+          Contact us
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative mt-8 flex flex-col items-start gap-8 lg:flex-row">
-      {/* Left: Main Projects List */}
-      <div className="flex w-full flex-col gap-12 sm:gap-16 lg:w-3/4 lg:pr-8">
+    <div className="flex flex-col items-start gap-10 lg:flex-row">
+      {/* Main alternating ruled list */}
+      <div className="w-full divide-y divide-surface-border border-t border-surface-border lg:w-3/4">
         {projects.map((project, index) => {
-          const projectLink = `${routesMap.projects.path}/${project.id}`;
           const isEven = index % 2 === 0;
+          const projectLink = `${routesMap.projects.path}/${project.id}`;
 
           return (
-            <div
+            <article
               id={`project-${project.id}`}
               key={project.id}
-              className={`group flex scroll-mt-32 flex-col gap-8 md:items-center ${
-                isEven ? "md:flex-row" : "md:flex-row-reverse"
-              }`}
+              className="scroll-mt-28 py-7"
             >
-              {/* Image Section */}
-              <div className="relative aspect-[16/9] w-full flex-shrink-0 overflow-hidden rounded-2xl bg-neutral-100 shadow-sm transition-all duration-500 hover:shadow-xl md:w-1/2 lg:w-3/5">
-                <Link
-                  href={projectLink}
-                  className="absolute inset-0 z-10 block"
-                  aria-label={`View ${project.title}`}
-                />
-                {project.thumbnail ? (
-                  <Image
-                    src={project.thumbnail}
-                    alt={project.title}
-                    fill
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-neutral-200 text-neutral-400">
-                    No Image Available
-                  </div>
-                )}
-              </div>
-
-              {/* Content Section */}
-              <div className="flex w-full flex-col justify-center space-y-4 px-2 sm:px-0 md:w-1/2 lg:w-2/5">
-                <h2 className="text-2xl font-bold tracking-tight text-neutral-900 transition-colors group-hover:text-primary sm:text-3xl">
-                  <Link href={projectLink}>{project.title}</Link>
-                </h2>
-
-                <p
-                  className={`${textTheme.body.className} line-clamp-4 text-base leading-relaxed text-neutral-600`}
+              <Link
+                href={projectLink}
+                className={`group flex flex-col gap-6 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-maroon focus-visible:ring-offset-4 focus-visible:ring-offset-surface-stone md:items-center ${
+                  isEven ? "md:flex-row" : "md:flex-row-reverse"
+                }`}
+              >
+                <div
+                  className="relative w-full shrink-0 overflow-hidden rounded-lg border border-surface-border bg-white md:w-72 lg:w-80"
+                  style={{ aspectRatio: "16 / 10" }}
                 >
-                  {project.summary}
-                </p>
-
-                <div className="pt-4">
-                  <Link
-                    href={projectLink}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-all duration-300 hover:gap-3 hover:text-primary-dark"
-                  >
-                    Read More
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  {project.thumbnail ? (
+                    <Image
+                      src={project.thumbnail}
+                      alt={project.title}
+                      width={640}
+                      height={400}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-ink-muted">
+                      No image
+                    </div>
+                  )}
                 </div>
-              </div>
-            </div>
+
+                <div className="flex min-w-0 flex-1 flex-col justify-center">
+                  <h2 className="font-display text-xl font-bold leading-snug text-ink transition-colors group-hover:text-theme-maroon sm:text-2xl">
+                    {project.title}
+                  </h2>
+
+                  {project.summary && (
+                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+                      {project.summary}
+                    </p>
+                  )}
+
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-theme-maroon">
+                    <span>Read project details</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </Link>
+            </article>
           );
         })}
       </div>
 
-      {/* Right: Sticky Thumbnail Scroll View */}
-      <div className="no-scrollbar sticky top-[calc(var(--navbar-height)+2rem)] hidden max-h-[calc(100vh-var(--navbar-height)-4rem)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 shadow-sm lg:block lg:w-1/4">
-        <div className="flex flex-col gap-3">
+      {/* Sticky side thumbnail preview index */}
+      <aside
+        aria-label="Project index"
+        className="sticky top-[calc(var(--navbar-height)+2rem)] hidden max-h-[calc(100vh-var(--navbar-height)-4rem)] w-1/4 overflow-y-auto rounded-xl border border-surface-border bg-white p-3.5 lg:block"
+      >
+        <p className="mb-2.5 px-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          Projects
+        </p>
+        <div className="flex flex-col gap-1">
           {projects.map((project) => (
             <a
-              key={`thumb-${project.id}`}
+              key={`index-${project.id}`}
               href={`#project-${project.id}`}
-              className="group flex items-start gap-3 rounded-lg border border-transparent p-2 transition-all duration-300 hover:border-neutral-200 hover:bg-neutral-50 hover:shadow-sm"
+              className="group flex items-center gap-3 rounded-lg p-2 no-underline transition-colors hover:bg-surface-stone"
             >
-              <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md bg-neutral-100 shadow-inner">
+              <div
+                className="relative w-16 shrink-0 overflow-hidden rounded border border-surface-border bg-surface-stone"
+                style={{ aspectRatio: "4 / 3" }}
+              >
                 {project.thumbnail ? (
                   <Image
                     src={project.thumbnail}
                     alt={project.title}
-                    width={96}
-                    height={64}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    width={128}
+                    height={96}
+                    className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[10px] font-medium uppercase tracking-wider text-neutral-400">
-                    No Img
+                  <div className="flex h-full w-full items-center justify-center text-xs text-ink-muted">
+                    —
                   </div>
                 )}
               </div>
-              <div className="flex h-full flex-col justify-center">
-                <span className="line-clamp-2 text-sm font-semibold text-neutral-700 transition-colors group-hover:text-primary">
-                  {project.title}
-                </span>
-              </div>
+              <span className="line-clamp-2 text-xs font-medium leading-snug text-ink transition-colors group-hover:text-theme-maroon">
+                {project.title}
+              </span>
             </a>
           ))}
         </div>
-      </div>
-
-      {/* Add custom CSS to hide scrollbar for the sticky sidebar to make it cleaner */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none; /* IE and Edge */
-          scrollbar-width: none; /* Firefox */
-        }
-      `,
-        }}
-      />
+      </aside>
     </div>
   );
 };

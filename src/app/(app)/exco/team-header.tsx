@@ -1,8 +1,9 @@
 "use client";
+
 import React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { routesMap } from "@/lib/routes";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -10,97 +11,110 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import textTheme from "@/lib/fonts";
 
 export interface TeamHeaderProps {
   currentYear: string;
-  currentBody: string;
+  currentBody: "mainBody" | "studentChapter";
   years: string[];
+  mainBodyCount: number;
+  studentChapterCount: number;
 }
 
 export default function TeamHeader({
   currentYear,
   currentBody,
   years,
+  mainBodyCount,
+  studentChapterCount,
 }: TeamHeaderProps) {
   const router = useRouter();
 
   const fallbackYear = years[0] ?? "";
   const year = currentYear || fallbackYear;
-  const isMainBody = currentBody ? currentBody === "mainBody" : true;
+  const isMainBody = currentBody === "mainBody";
 
-  const handleSwitchChange = (value: boolean): void => {
-    const selectedYear = year || fallbackYear;
-    router.push(
-      `${routesMap.team.path}?body=${value ? "mainBody" : "studentChapter"}&year=${selectedYear}`,
-    );
-  };
+  const buildHref = (
+    targetBody: "mainBody" | "studentChapter",
+    targetYear: string,
+  ) => `${routesMap.team.path}?body=${targetBody}&year=${targetYear}`;
 
   const handleYearChange = (selectedYear: string | null) => {
     if (!selectedYear) return;
-    router.push(
-      `${routesMap.team.path}?body=${isMainBody ? "mainBody" : "studentChapter"}&year=${selectedYear}`,
-    );
+    router.push(buildHref(currentBody, selectedYear), { scroll: false });
   };
 
   return (
-    <div className="mb-8 flex w-full flex-col items-center justify-between gap-4 md:flex-row md:gap-6">
-      <div className="w-full md:w-auto md:min-w-[320px]">
-        <Select value={year} onValueChange={handleYearChange}>
-          <SelectTrigger
-            className={`group !h-12 w-full rounded-lg border-2 border-theme-maroon/20 bg-white px-4 py-2 text-sm font-medium text-black shadow-sm transition-all hover:border-theme-maroon/50 focus:border-theme-maroon focus:ring-4 focus:ring-theme-maroon/10 md:text-base ${textTheme.body.className}`}
-            aria-label="Select board year"
+    <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <nav
+        aria-label="Committee body"
+        className="inline-flex w-full rounded-lg border border-surface-border bg-white p-1 sm:w-auto"
+      >
+        <Link
+          href={buildHref("mainBody", year)}
+          scroll={false}
+          aria-current={isMainBody ? "page" : undefined}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium no-underline transition-colors sm:flex-none ${
+            isMainBody
+              ? "bg-theme-maroon text-white"
+              : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          <span>Main body</span>
+          <span
+            className={`text-xs ${
+              isMainBody ? "text-white/75" : "text-ink-muted/70"
+            }`}
           >
-            <SelectValue placeholder="Select Year">
-              {year ? `The Board of Officials ${year}` : "Select Year"}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent
-            className={`border-theme-maroon/20 bg-white ${textTheme.body.className}`}
+            {mainBodyCount}
+          </span>
+        </Link>
+        <Link
+          href={buildHref("studentChapter", year)}
+          scroll={false}
+          aria-current={!isMainBody ? "page" : undefined}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium no-underline transition-colors sm:flex-none ${
+            !isMainBody
+              ? "bg-theme-maroon text-white"
+              : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          <span>Student chapter</span>
+          <span
+            className={`text-xs ${
+              !isMainBody ? "text-white/75" : "text-ink-muted/70"
+            }`}
           >
-            {years.map((yearOption) => (
-              <SelectItem
-                key={yearOption}
-                value={yearOption}
-                className="cursor-pointer py-2.5 transition-colors focus:bg-theme-maroon focus:text-white"
-              >
-                {`The Board of Officials ${yearOption}`}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+            {studentChapterCount}
+          </span>
+        </Link>
+      </nav>
 
-      <div className="flex w-full flex-nowrap justify-center gap-3 md:w-auto">
-        <Button
-          variant={isMainBody ? "default" : "outline"}
-          onClick={() => handleSwitchChange(true)}
-          type="button"
-          className={
-            "h-12 flex-1 text-sm font-medium shadow-sm transition-all md:flex-none md:px-8 md:text-base " +
-            (isMainBody
-              ? "bg-primary text-black hover:bg-theme-yellow hover:text-black "
-              : "border-2 border-theme-maroon/20 text-theme-maroon hover:border-theme-maroon/50 hover:bg-primary hover:text-black ") +
-            textTheme.body.className
-          }
-        >
-          Main Body
-        </Button>
-        <Button
-          variant={isMainBody ? "outline" : "default"}
-          onClick={() => handleSwitchChange(false)}
-          type="button"
-          className={
-            "h-12 flex-1 text-sm font-medium shadow-sm transition-all md:flex-none md:px-8 md:text-base " +
-            (!isMainBody
-              ? "bg-primary text-black hover:bg-theme-yellow hover:text-black "
-              : "border-2 border-theme-maroon/20 text-theme-maroon hover:border-theme-maroon/50 hover:bg-primary hover:text-black ") +
-            textTheme.body.className
-          }
-        >
-          Student Chapter
-        </Button>
-      </div>
+      {years.length > 0 && (
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Term
+          </span>
+          <div className="w-48">
+            <Select value={year} onValueChange={handleYearChange}>
+              <SelectTrigger
+                className="w-full"
+                aria-label="Select board term year"
+              >
+                <SelectValue placeholder="Select term">
+                  {year ? `Board of ${year}` : "Select term"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent align="end">
+                {years.map((yearOption) => (
+                  <SelectItem key={yearOption} value={yearOption}>
+                    {`Board of ${yearOption}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
