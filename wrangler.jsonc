@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "oaeg-web",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "oaeg.lk",
+      "custom_domain": true,
+    },
+    {
+      "pattern": "www.oaeg.lk/*",
+      "zone_name": "oaeg.lk",
+    },
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "oaeg-web",
+    },
+  ],
+  "images": {
+    "binding": "IMAGES",
+  },
+}
