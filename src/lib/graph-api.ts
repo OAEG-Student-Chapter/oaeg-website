@@ -36,13 +36,13 @@ export default class GraphPageApi {
 
   async getAlbums() {
     return await this._get(
-      `${this.page_id}/albums?fields=id,name,link,created_time,type,cover_photo{webp_images}`,
+      `${this.page_id}/albums?fields=id,name,link,created_time,type,count,description,cover_photo{webp_images}`,
     );
   }
 
   async getSingleAlbum(albumId: string) {
     return await this._get(
-      `${albumId}?fields=id,name,link,description,cover_photo{webp_images},photos{webp_images}`,
+      `${albumId}?fields=id,name,link,description,created_time,count,cover_photo{webp_images},photos{webp_images}`,
     );
   }
 }

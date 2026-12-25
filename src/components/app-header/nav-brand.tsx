@@ -2,25 +2,25 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Montserrat } from "next/font/google";
 import { organization } from "@/lib/constants";
 import { routesMap } from "@/lib/routes";
 
-const montserrat = Montserrat({ subsets: ["latin"] });
-
 export const NavBrand = () => {
   return (
-    <Link href={routesMap.home.path} className="flex items-center justify-center">
+    <Link
+      href={routesMap.home.path}
+      className="flex items-center gap-3 text-white no-underline"
+    >
       <Image
-        className="mr-3 h-12 w-12"
+        className="h-10 w-10 shrink-0 object-contain"
         src="/images/logo_oaeg.png"
         alt={`${organization.shortName} Logo`}
-        width={48}
-        height={48}
+        width={40}
+        height={40}
       />
-      <h1 className={`${montserrat.className} mr-1 font-semibold text-white`}>
+      <span className="font-display text-sm font-semibold text-white sm:text-base">
         {organization.name}
-      </h1>
+      </span>
     </Link>
   );
 };
