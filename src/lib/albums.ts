@@ -13,6 +13,8 @@ export interface EventAlbum {
   thumbnails: string[];
   description: string;
   link: string;
+  created_time?: string;
+  photo_count?: number;
 }
 
 export interface PagePhoto {
@@ -34,13 +36,18 @@ export interface PageAlbum {
   description?: string;
   link?: string;
   created_time?: string;
+  count?: number;
   type?: string;
   error?: unknown;
 }
 
 export interface AlbumsApiAdapter {
-  getAlbums(): Promise<{ data?: PageAlbum[]; error?: unknown } | Record<string, unknown> | null>;
-  getSingleAlbum(id: string): Promise<PageAlbum | Record<string, unknown> | null>;
+  getAlbums(): Promise<
+    { data?: PageAlbum[]; error?: unknown } | Record<string, unknown> | null
+  >;
+  getSingleAlbum(
+    id: string,
+  ): Promise<PageAlbum | Record<string, unknown> | null>;
 }
 
 const mapPageToEventAlbum = (album: PageAlbum): EventAlbum => {
@@ -57,18 +64,25 @@ const mapPageToEventAlbum = (album: PageAlbum): EventAlbum => {
     }) || [];
 
   const coverPhoto =
-    album.cover_photo?.webp_images?.[0]?.source ||
-    photos[0] ||
-    "";
+    album.cover_photo?.webp_images?.[0]?.source || photos[0] || "";
+
+  const filteredPhotos = photos.filter(Boolean);
 
   return {
     id: album.id,
     name: album.name || "Untitled Album",
     cover_photo: coverPhoto,
-    photos: photos.filter(Boolean),
+    photos: filteredPhotos,
     thumbnails: thumbnails.filter(Boolean),
     description: album.description || "",
     link: album.link || "",
+    created_time: album.created_time,
+    photo_count:
+      typeof album.count === "number"
+        ? album.count
+        : filteredPhotos.length > 0
+          ? filteredPhotos.length
+          : undefined,
   };
 };
 

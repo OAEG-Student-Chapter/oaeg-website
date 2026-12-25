@@ -1,129 +1,224 @@
 "use client";
+
+import { useState } from "react";
 import Image from "next/image";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { TestimonialCardProps, data } from "./testimonials";
-import { krub } from "@/lib/fonts";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 
-// function split a string by '\n' and return an array of strings
-function _splitByNewLine(str: string, separator: string = "\n"): string[] {
-  let temp: string[] = [];
-  temp = str.split(separator);
-  // remove empty strings
-  temp = temp.filter((item) => item !== "");
-  return temp;
+function parseParagraphs(quote: string): string[] {
+  return quote
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
 }
 
-function splitByNewLine(str: string): React.ReactNode[] {
-  return _splitByNewLine(str).map((line, index) => (
-    <span key={index}>
-      {line}
-      {index < _splitByNewLine(str).length - 1 ? (
-        <>
-          <br />
-        </>
-      ) : (
-        ""
-      )}
-    </span>
-  ));
+function parseTitleLines(title: string): string[] {
+  return title
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 }
 
-function splitByDoubleNewline(str: string): React.ReactNode[] {
-  return _splitByNewLine(str, "\n\n").map((line, index) => (
-    <span key={index}>
-      {line}
-      {index < _splitByNewLine(str).length - 1 ? (
-        <>
-          <br />
-          <br />
-        </>
-      ) : (
-        ""
-      )}
-    </span>
-  ));
+function getRosterSubtitle(item: TestimonialCardProps): string {
+  if (item.position) {
+    return item.position;
+  }
+  return parseTitleLines(item.title).join(", ");
 }
-
-export const TestimonialCard = (props: TestimonialCardProps) => {
-  return (
-    <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-gray-100 md:mx-4 md:flex-row">
-      <div className="group relative flex min-h-[280px] flex-1 flex-col justify-end overflow-hidden sm:min-h-[350px] md:min-h-[400px]">
-        <Image
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-          src={props.image}
-          alt={props.name}
-          fill
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent" />
-        <div className="relative z-10 flex flex-col justify-end p-5 transition-transform duration-500 sm:p-6 md:p-8">
-          <h3 className="mb-1 text-lg font-bold tracking-tight text-white sm:text-xl">
-            {props.name}
-          </h3>
-          <div className="mb-2 text-xs font-medium text-primary sm:text-sm md:text-theme-yellow">
-            {splitByNewLine(props.title)}
-          </div>
-          {props.position && (
-            <p className="w-fit rounded bg-white/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-300 backdrop-blur-sm sm:text-xs">
-              {props.position}
-            </p>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-[1.5] flex-col justify-center bg-primary-dark p-6 sm:p-8 md:p-12">
-        <div
-          className={`${krub.className} relative flex h-full flex-col justify-center text-center sm:text-left`}
-        >
-          <span className="absolute -left-2 -top-4 text-4xl text-theme-yellow/30 sm:text-5xl md:-left-6 md:-top-6">
-            &quot;
-          </span>
-          <div className="scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary relative z-10 max-h-[45vh] overflow-y-auto pr-2 text-justify text-sm italic leading-relaxed text-gray-100 sm:pr-4 sm:text-base md:text-lg md:leading-loose">
-            {splitByDoubleNewline(props.quote)}
-          </div>
-          <span className="absolute -bottom-6 -right-2 text-4xl text-theme-yellow/30 sm:text-5xl md:-bottom-12 md:-right-6">
-            &quot;
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export const TestimonialsSection = () => {
   const testimonials: TestimonialCardProps[] = data;
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (testimonials.length === 0) {
+    return null;
+  }
+
+  const active = testimonials[activeIndex];
+  const paragraphs = parseParagraphs(active.quote);
+  const titleLines = parseTitleLines(active.title);
+
+  const selectIndex = (nextIndex: number) => {
+    const wrapped = (nextIndex + testimonials.length) % testimonials.length;
+    setActiveIndex(wrapped);
+    setIsExpanded(false);
+  };
+
+  const paragraphClass =
+    "text-justify text-sm leading-relaxed text-ink-muted sm:text-base";
 
   return (
-    <div className="bg-gray-50/30 px-6 py-12 md:px-12 md:py-16">
-      <Carousel
-        opts={{
-          align: "start",
-          loop: true,
-        }}
-        className="mx-auto w-full max-w-6xl"
-      >
-        <CarouselContent className="-ml-2 md:-ml-4">
-          {testimonials.map((testimonial, index) => (
-            <CarouselItem key={index} className="pl-2 md:pl-4">
-              <TestimonialCard
-                title={testimonial.title}
-                name={testimonial.name}
-                position={testimonial.position}
-                quote={testimonial.quote}
-                image={testimonial.image}
-              />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="pointer-events-none mt-8 flex justify-center gap-6 md:pointer-events-auto md:absolute md:inset-x-0 md:top-1/2 md:mt-0 md:-translate-y-1/2 md:justify-between lg:-inset-x-6">
-          <CarouselPrevious className="pointer-events-auto static h-10 w-10 translate-x-0 translate-y-0 border-none bg-theme-yellow hover:bg-theme-yellow/80 sm:h-12 sm:w-12 md:absolute md:left-0 md:-translate-y-1/2" />
-          <CarouselNext className="pointer-events-auto static h-10 w-10 translate-x-0 translate-y-0 border-none bg-theme-yellow hover:bg-theme-yellow/80 sm:h-12 sm:w-12 md:absolute md:right-0 md:-translate-y-1/2" />
+    <div className="overflow-hidden rounded-xl border border-surface-border bg-white">
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Leadership roster rail — text-only on desktop, compact pills on mobile */}
+        <div
+          role="tablist"
+          aria-label="Member reflections"
+          className="flex gap-2 overflow-x-auto border-b border-surface-border bg-surface-stone p-3 text-ink lg:col-span-4 lg:flex-col lg:gap-0 lg:divide-y lg:divide-surface-border lg:overflow-visible lg:border-b-0 lg:border-r lg:p-0"
+        >
+          {testimonials.map((item, index) => {
+            const isActive = index === activeIndex;
+            const subtitle = getRosterSubtitle(item);
+
+            return (
+              <button
+                key={item.name}
+                type="button"
+                role="tab"
+                id={`testimonial-tab-${index}`}
+                aria-selected={isActive}
+                aria-controls="testimonial-panel"
+                onClick={() => selectIndex(index)}
+                className={`group flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-theme-maroon lg:w-full lg:flex-col lg:items-start lg:gap-1 lg:rounded-none lg:px-6 lg:py-5 ${
+                  isActive
+                    ? "bg-white ring-1 ring-theme-maroon/30 lg:border-l-[3px] lg:border-theme-maroon lg:ring-0"
+                    : "hover:bg-white/60 lg:border-l-[3px] lg:border-transparent"
+                }`}
+              >
+                <div
+                  className={`relative h-8 w-8 shrink-0 overflow-hidden rounded-full lg:hidden ${
+                    isActive
+                      ? "ring-2 ring-theme-maroon"
+                      : "ring-1 ring-surface-border"
+                  }`}
+                >
+                  <Image
+                    src={item.image}
+                    alt=""
+                    fill
+                    sizes="32px"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="min-w-0 lg:w-full">
+                  <p
+                    className={`truncate font-display text-sm font-semibold lg:text-base ${
+                      isActive ? "text-theme-maroon" : "text-ink"
+                    }`}
+                  >
+                    {item.name}
+                  </p>
+                  <p
+                    className={`mt-0.5 hidden truncate text-xs lg:block ${
+                      isActive ? "text-ink" : "text-ink-muted"
+                    }`}
+                  >
+                    {subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
-      </Carousel>
+
+        {/* Editorial reading folio */}
+        <article
+          id="testimonial-panel"
+          role="tabpanel"
+          aria-labelledby={`testimonial-tab-${activeIndex}`}
+          className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-8 lg:p-10"
+        >
+          <div className="flow-root">
+            {/* Floated 3:4 portrait on md+ so expanded text wraps seamlessly around and underneath */}
+            <div className="relative mb-5 aspect-[3/4] w-40 overflow-hidden rounded-lg ring-1 ring-surface-border sm:w-44 md:float-right md:mb-4 md:ml-8 md:w-52 lg:w-56">
+              <Image
+                src={active.image}
+                alt={active.name}
+                fill
+                sizes="(min-width: 1024px) 224px, (min-width: 768px) 208px, 176px"
+                className="object-cover object-top"
+              />
+            </div>
+
+            <header className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <h3 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                  {active.name}
+                </h3>
+                {active.position && (
+                  <span className="inline-flex items-center rounded-md border border-surface-border bg-surface-stone px-2.5 py-0.5 text-xs font-semibold text-theme-maroon">
+                    {active.position}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1.5 text-sm leading-snug text-ink-muted">
+                {titleLines.join(" · ")}
+              </p>
+            </header>
+
+            {isExpanded ? (
+              <blockquote className="mt-6 space-y-4">
+                {paragraphs.map((paragraph, index) => (
+                  <p
+                    key={`${active.name}-p-${index}`}
+                    className={paragraphClass}
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </blockquote>
+            ) : (
+              <div className="relative mt-6 h-36 overflow-hidden sm:h-40">
+                <blockquote className="space-y-4">
+                  {paragraphs.map((paragraph, index) => (
+                    <p
+                      key={`${active.name}-p-${index}`}
+                      className={paragraphClass}
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </blockquote>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/80 to-transparent"
+                />
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              aria-expanded={isExpanded}
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-theme-maroon transition-colors hover:text-maroon-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-maroon focus-visible:ring-offset-2"
+            >
+              <span>{isExpanded ? "Show less" : "Read full message"}</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${
+                  isExpanded ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          {/* Sequential navigation footer */}
+          <footer className="mt-6 flex items-center justify-between">
+            <span className="text-xs font-medium tabular-nums text-ink-muted">
+              {activeIndex + 1} of {testimonials.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => selectIndex(activeIndex - 1)}
+                aria-label="Previous member"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-surface-border bg-surface-stone text-ink transition-colors hover:border-theme-maroon hover:bg-theme-maroon hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-maroon focus-visible:ring-offset-2"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => selectIndex(activeIndex + 1)}
+                aria-label="Next member"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-surface-border bg-surface-stone text-ink transition-colors hover:border-theme-maroon hover:bg-theme-maroon hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-maroon focus-visible:ring-offset-2"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </footer>
+        </article>
+      </div>
     </div>
   );
 };
