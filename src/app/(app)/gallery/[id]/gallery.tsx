@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { AlbumPhoto } from "@/lib/albums";
+import type { AlbumPhoto } from "@/lib/albums";
 
 export interface GalleryProps {
   images: AlbumPhoto[];

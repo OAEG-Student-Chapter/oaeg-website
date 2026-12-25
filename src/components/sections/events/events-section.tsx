@@ -17,7 +17,7 @@ export default async function EventsSection() {
 
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex h-[600px] w-full flex-col gap-2 overflow-hidden md:h-[500px] md:flex-row md:gap-4">
-          {displayedAlbums?.map((album, index) => {
+          {displayedAlbums?.map((album) => {
             return (
               <div
                 key={album.id}
