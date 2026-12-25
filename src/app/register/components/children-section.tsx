@@ -10,7 +10,10 @@ export const ChildrenSection: React.FC = () => {
     const isMarried = watch("isMarried");
     const hasChildren = watch("hasChildren");
 
-    const { fields } = useFieldArray({ control, name: "children" });
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: "children",
+    });
 
     if (isMarried !== "Yes" || hasChildren !== "Yes") return null;
 
@@ -18,36 +21,50 @@ export const ChildrenSection: React.FC = () => {
         <div className={styles.repeatableList}>
             {fields.map((field, index) => (
                 <div key={field.id} className={styles.repeatableBlock}>
-                    <h4 className={styles.subSectionTitle}>
-                        Child {String(index + 1).padStart(2, "0")}
-                        {index > 0 ? " (Optional)" : ""}
-                    </h4>
+                    <div className={styles.repeatableHeader}>
+                        <h4 className={styles.subSectionTitle}>
+                            Child {String(index + 1).padStart(2, "0")}
+                        </h4>
+                        {fields.length > 1 && (
+                            <button
+                                type="button"
+                                className={styles.removeButton}
+                                onClick={() => remove(index)}
+                            >
+                                Remove
+                            </button>
+                        )}
+                    </div>
                     <div className={styles.formGrid}>
                         <FormField
                             name={`children.${index}.name`}
                             label="Name"
-                            required={index === 0}
+                            required
                             placeholder="Child Name"
-                            control={control}
                         />
                         <FormField
                             name={`children.${index}.dob`}
                             label="Date of Birth"
-                            required={index === 0}
+                            required
                             type="date"
-                            control={control}
                         />
                         <RadioField
                             name={`children.${index}.gender`}
                             label="Gender"
-                            required={index === 0}
+                            required
                             options={["Son", "Daughter"]}
                             fullWidth
-                            control={control}
                         />
                     </div>
                 </div>
             ))}
+            <button
+                type="button"
+                className={styles.addButton}
+                onClick={() => append({ name: "", dob: "", gender: "" })}
+            >
+                + Add Another Child
+            </button>
         </div>
     );
 };

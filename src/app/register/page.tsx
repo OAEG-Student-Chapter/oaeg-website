@@ -5,7 +5,12 @@ import styles from "./register-form.module.css";
 import textTheme from "@/lib/fonts";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useForm, FormProvider, type Resolver } from "react-hook-form";
+import {
+    useForm,
+    FormProvider,
+    type Resolver,
+    type FieldErrors,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     FaCheck,
@@ -29,7 +34,6 @@ import {
     formSchema,
     type FormValues,
     STEP_FIELDS,
-    buildPayload,
 } from "./lib/schema";
 
 interface StepConfig {
@@ -154,10 +158,9 @@ export default function Page() {
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema) as Resolver<FormValues>,
         mode: "onSubmit",
-        reValidateMode: "onSubmit",
+        reValidateMode: "onChange",
         defaultValues: {
             emailAddress: "",
-            membershipCategory: "",
             membershipType: "",
             fullName: "",
             nameWithInitials: "",
@@ -168,44 +171,27 @@ export default function Page() {
             emailForCommunication: "",
             addressForCorrespondence: "",
             yearOfFirstAL: "",
-            isObaMember: "",
             obaMembershipNumber: "",
-            university: "",
             universityOther: "",
-            faculty: "",
             facultyOther: "",
             degreeAwarded: "",
             fieldOfSpecialization: "",
             yearOfGraduation: "",
-            ieslMembershipType: "",
             ieslMembershipNumber: "",
             expertiseAreas: "",
-            hasOtherProfessionalMemberships: "",
-            professionalBodies: [
-                { body: "", number: "" },
-                { body: "", number: "" },
-                { body: "", number: "" },
-            ],
+            professionalBodies: [{ body: "", number: "" }],
             workplaceName: "",
             workplaceAddress: "",
             designation: "",
-            isMarried: "",
             spouseName: "",
             spouseOccupation: "",
             hasChildren: "",
-            children: [
-                { name: "", dob: "", gender: "" },
-                { name: "", dob: "", gender: "" },
-                { name: "", dob: "", gender: "" },
-            ],
-            referrals: [
-                { name: "", number: "" },
-                { name: "", number: "" },
-            ],
+            children: [{ name: "", dob: "", gender: "" }],
+            referrals: [{ name: "", number: "" }],
         },
     });
 
-    const { watch, trigger, handleSubmit, formState } = form;
+    const { watch, handleSubmit, formState } = form;
     const watchAll = watch();
 
     const visibleSteps = useMemo(() => {
@@ -237,11 +223,13 @@ export default function Page() {
                 const res = await fetch("/api/register", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(buildPayload(data)),
+                    body: JSON.stringify(data),
                 });
                 if (res.ok) {
-                    const successMessage =
-                        "Registration submitted successfully. Thank you!";
+                    const resData = await res.json().catch(() => ({}));
+                    const successMessage = resData.mock
+                        ? "Registration submitted successfully (local mock mode — not saved to database)."
+                        : "Registration submitted successfully. Thank you!";
                     toast.success(successMessage, toastOptions);
                     setStatus({ type: "success", text: successMessage });
                     form.reset();
@@ -267,25 +255,49 @@ export default function Page() {
         [form, scrollToForm],
     );
 
-    const goNext = useCallback(async () => {
+    const onInvalid = useCallback(
+        (errors: FieldErrors<FormValues>) => {
+            const firstInvalidIndex = visibleSteps.findIndex((step) => {
+                const fields = STEP_FIELDS[step.section];
+                return fields?.some((field) => Boolean(errors[field]));
+            });
+
+            if (firstInvalidIndex !== -1) {
+                setCurrentIndex(firstInvalidIndex);
+                const stepTitle = visibleSteps[firstInvalidIndex].title;
+                const message = `Please complete the required fields in "${stepTitle}" before submitting.`;
+                setStatus({ type: "error", text: message });
+                toast.error(message, toastOptions);
+            } else {
+                const message =
+                    "Please complete all required fields before submitting.";
+                setStatus({ type: "error", text: message });
+                toast.error(message, toastOptions);
+            }
+
+            if (errors.emailAddress) {
+                const emailEl = document.getElementById("applicant-email");
+                if (emailEl) {
+                    emailEl.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                    });
+                    emailEl.focus();
+                    return;
+                }
+            }
+
+            scrollToForm();
+        },
+        [visibleSteps, scrollToForm],
+    );
+
+    const goNext = useCallback(() => {
         if (!currentStep) return;
         setStatus(null);
 
-        const fields = STEP_FIELDS[currentStep.section] as
-            | (keyof FormValues)[]
-            | undefined;
-
-        let valid = false;
-        if (fields && fields.length > 0) {
-            valid = await trigger(fields);
-        } else {
-            valid = true;
-        }
-
-        if (!valid) return;
-
         if (currentIndex === totalVisible - 1) {
-            handleSubmit(onSubmit)();
+            handleSubmit(onSubmit, onInvalid)();
         } else {
             setCurrentIndex((i) => i + 1);
             scrollToForm();
@@ -294,9 +306,9 @@ export default function Page() {
         currentStep,
         currentIndex,
         totalVisible,
-        trigger,
         handleSubmit,
         onSubmit,
+        onInvalid,
         scrollToForm,
     ]);
 
@@ -310,12 +322,12 @@ export default function Page() {
 
     const goToStep = useCallback(
         (index: number) => {
-            if (index >= currentIndex) return;
+            if (index < 0 || index >= totalVisible) return;
             setStatus(null);
             setCurrentIndex(index);
             scrollToForm();
         },
-        [currentIndex, scrollToForm],
+        [totalVisible, scrollToForm],
     );
 
     const progress =
@@ -378,9 +390,6 @@ export default function Page() {
                                             onClick={() =>
                                                 goToStep(index)
                                             }
-                                            disabled={
-                                                index > currentIndex
-                                            }
                                             aria-current={
                                                 isCurrent
                                                     ? "step"
@@ -438,6 +447,11 @@ export default function Page() {
                                     placeholder="you@example.com"
                                     {...form.register("emailAddress")}
                                 />
+                                {formState.errors.emailAddress && (
+                                    <p className={styles.fieldError}>
+                                        {formState.errors.emailAddress.message}
+                                    </p>
+                                )}
                             </div>
                         </div>
 

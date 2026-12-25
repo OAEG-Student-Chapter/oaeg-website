@@ -6,7 +6,7 @@ import { FormField, RadioField } from "./form-field";
 import styles from "../register-form.module.css";
 
 export const SchoolSection: React.FC = () => {
-    const { control, watch } = useFormContext<FormValues>();
+    const { watch } = useFormContext<FormValues>();
     const isObaMember = watch("isObaMember");
 
     return (
@@ -17,7 +17,6 @@ export const SchoolSection: React.FC = () => {
                 required
                 type="number"
                 placeholder="e.g. 2015"
-                control={control}
             />
             <RadioField
                 name="isObaMember"
@@ -25,7 +24,6 @@ export const SchoolSection: React.FC = () => {
                 required
                 options={["Yes", "No"]}
                 fullWidth
-                control={control}
             />
             {isObaMember === "Yes" && (
                 <FormField
@@ -33,7 +31,6 @@ export const SchoolSection: React.FC = () => {
                     label="OBA Membership Number"
                     placeholder="OBA Membership Number (optional)"
                     className={styles.fullWidth}
-                    control={control}
                 />
             )}
         </div>

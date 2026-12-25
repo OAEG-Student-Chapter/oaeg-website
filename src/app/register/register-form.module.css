@@ -612,6 +612,58 @@
     background: #fcfcfc;
 }
 
+.repeatableHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.repeatableHeader .subSectionTitle {
+    margin-bottom: 0;
+}
+
+.removeButton {
+    border: none;
+    background: transparent;
+    color: var(--vt-c-ac-maroon);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.removeButton:hover {
+    background: #fdece9;
+    text-decoration: underline;
+}
+
+.addButton {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px dashed #d4a017;
+    border-radius: 999px;
+    background: #fffdf5;
+    color: #9a6b00;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.addButton:hover {
+    background: #fff4d1;
+    border-color: #b4830a;
+}
+
 .subSectionTitle {
     display: flex;
     align-items: center;
