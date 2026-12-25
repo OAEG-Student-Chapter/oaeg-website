@@ -52,7 +52,7 @@ export const TestimonialsSection = () => {
   return (
     <div className="overflow-hidden rounded-xl border border-surface-border bg-white">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Leadership roster rail — text-only on desktop, compact pills on mobile */}
+        {/* Leadership roster rail — text-only on desktop, compact text pills on mobile */}
         <div
           role="tablist"
           aria-label="Member reflections"
@@ -71,27 +71,12 @@ export const TestimonialsSection = () => {
                 aria-selected={isActive}
                 aria-controls="testimonial-panel"
                 onClick={() => selectIndex(index)}
-                className={`group flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-theme-maroon lg:w-full lg:flex-col lg:items-start lg:gap-1 lg:rounded-none lg:px-6 lg:py-5 ${
+                className={`group flex shrink-0 items-center rounded-lg px-3.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-theme-maroon lg:w-full lg:flex-col lg:items-start lg:gap-1 lg:rounded-none lg:px-6 lg:py-5 ${
                   isActive
                     ? "bg-white ring-1 ring-theme-maroon/30 lg:border-l-[3px] lg:border-theme-maroon lg:ring-0"
                     : "hover:bg-white/60 lg:border-l-[3px] lg:border-transparent"
                 }`}
               >
-                <div
-                  className={`relative h-8 w-8 shrink-0 overflow-hidden rounded-full lg:hidden ${
-                    isActive
-                      ? "ring-2 ring-theme-maroon"
-                      : "ring-1 ring-surface-border"
-                  }`}
-                >
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    sizes="32px"
-                    className="object-cover object-top"
-                  />
-                </div>
                 <div className="min-w-0 lg:w-full">
                   <p
                     className={`truncate font-display text-sm font-semibold lg:text-base ${
