@@ -67,6 +67,7 @@ export default defineConfig([
       "next-idiomatic/no-unnecessary-use-client": "error",
       "next-idiomatic/no-inline-style-tag": "error",
       "next-idiomatic/no-hardcoded-internal-href": "error",
+      "next-idiomatic/require-edge-runtime-for-dynamic-routes": "error",
     },
   },
   {

@@ -2,6 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { routesMap } from "@/lib/routes";
 
+export const runtime = "edge";
+
 interface Newsletter {
   key: string;
   val: string;
